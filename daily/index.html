@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하준이 Daily Step</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Step">
+<link rel="apple-touch-icon" href="../lily/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm British classroom for a dad and a 7-year-old; IDEA: a school exercise book with a red margin
+   PICTURE: the dialogue on ruled paper, with the lesson coach card above it; COLOUR: post-box red, white, navy, gold
+   TYPE: Lexend + Noto Sans KR; LAYOUT: red band with tabs, coach card, dialogue sheet, phrases */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--paper:light-dark(#ffffff,#141c30);--ink:light-dark(#18233d,#e8edf7);--soft:light-dark(#5a6784,#a4b0c9);--band:light-dark(#c8102e,#8c0f22);--rule:light-dark(#dbe7f5,#22304d);--margin:light-dark(#f2a7ad,#7a2a34);--hl:light-dark(#fff0a0,#5a4a0c);--chip:light-dark(#f1f4fa,#1c2640);--gold:#e9b525;--navy:light-dark(#1f3a6e,#9db8ec);--go:light-dark(#2e7d4f,#5fc58b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:900px;margin:0 auto;padding-inline:max(4vw,14px)}
+.kr{font-family:"Noto Sans KR",Lexend,sans-serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
+.sub{margin:4px 0 0;opacity:.9;font-size:15px}
+.meta{text-align:right;font-size:15px}
+.stars{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:99px;margin-top:6px;white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 14px;scrollbar-width:none}
+.tabs button{flex:none;padding:8px 18px;border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff}
+@media(max-width:600px){.meta{text-align:left}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;background:var(--chip);font-weight:500;font-size:15.5px;white-space:nowrap}
+.btn.main{background:var(--navy);color:var(--paper)}
+.btn.red{background:var(--band);color:#fff}
+.btn.big{font-size:20px;min-height:60px;padding:10px 26px;font-weight:600}
+.note{color:var(--soft);font-size:14.5px}
+.warn{color:var(--band);font-weight:500}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Daily Step</h1><p class="sub">하준이랑 매일 쉐도잉 30분</p></div>
+      <div class="meta"><div id="date"></div><div class="stars"><span style="color:var(--gold)">★</span><span id="count">별 0개</span></div></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="lesson" aria-selected="true">오늘 수업</button>
+      <button role="tab" data-tab="wimpy" aria-selected="false">내 오디오로 쉐도잉</button>
+      <button role="tab" data-tab="set" aria-selected="false">설정</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.coach{margin:20px 0 14px;background:var(--chip);border-radius:20px;padding:18px 20px 20px}
+.coach h2{margin:4px 0 2px;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.coach .lvl{font-size:14px;color:var(--soft)}
+.coach .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#keyLine{margin:10px 0 0}
+.run h2{font-size:clamp(24px,3.6vw,32px)}
+.run .instr{margin:4px 0 0;font-size:18px}
+.prog{display:flex;gap:4px;margin:12px 0 8px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--rule)}
+.prog i.d{background:var(--navy)}.prog i.c{background:var(--band)}
+.clock{font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+.say{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--paper);border:2px solid var(--rule)}
+.say b{font-size:20px}
+.say.on{border-color:var(--go)}.say.on b{color:var(--go)}
+.bar2{flex:1;height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
+.bar2 i{display:block;height:100%;width:0;background:var(--go)}
+.focus{margin-top:12px;background:var(--paper);border-radius:16px;padding:14px 16px;border-top:5px solid var(--band)}
+.focus h3{margin:0;font-size:26px}
+.focus p{margin:6px 0 0}
+.focus .k{color:var(--navy);font-weight:500}
+</style>
+<main class="wrap" id="vLesson">
+  <section class="coach" id="idle">
+    <div class="lvl" id="lvname"></div>
+    <h2 id="title"></h2>
+    <p class="note" id="scene" style="margin:2px 0 0"></p>
+    <div class="row">
+      <button class="btn red big" id="start">▶ 오늘 수업 시작</button>
+      <span class="note" id="est"></span>
+    </div>
+    <p class="note" id="keyLine"></p>
+    <p class="note" id="prep" hidden></p>
+  </section>
+
+  <section class="coach run" id="run" hidden>
+    <div class="clock"><span id="stepNo"></span> · <span id="clock">0:00</span></div>
+    <div class="prog" id="prog"></div>
+    <h2 id="stepT"></h2>
+    <p class="instr" id="stepS"></p>
+    <div class="say" id="say"><b id="sayT">듣기</b><div class="bar2"><i id="sayBar"></i></div></div>
+    <div class="focus" id="focus" hidden><h3 id="fP"></h3><p id="fM"></p><p class="k" id="fK"></p></div>
+    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn main" id="pause">⏸ 잠깐 멈춤</button>
+      <button class="btn" id="skip">다음 단계 ⏭</button>
+      <button class="btn" id="stopRun">그만하기</button>
+    </div>
+  </section>
+</main>
+
+<style>
+.sheet{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:6px 18px 18px 6px;box-shadow:0 10px 30px -18px rgba(20,30,60,.45);padding:16px 18px 18px 74px;margin-bottom:8px}
+.sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:2px;background:var(--margin)}
+.lines{list-style:none;margin:0;padding:0}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:8px 8px 8px 0;margin-left:-62px;border-radius:12px;cursor:pointer}
+.ln+.ln{border-top:1px solid var(--rule)}
+.ln.cur{background:light-dark(#eaf1fc,#1f2c4d)}
+.ln.mine{background:light-dark(#fff6d6,#3a3212)}
+.who{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;background:var(--c);margin-left:6px}
+.nm{display:block;font-size:13.5px;color:var(--soft);font-weight:600}
+.tx{margin:0;font-size:clamp(19px,2.6vw,25px);line-height:1.4}
+mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 2px}
+.blind .tx{color:transparent;background:repeating-linear-gradient(90deg,var(--rule) 0 10px,transparent 10px 16px);border-radius:6px;user-select:none}
+.blind mark{background:none}
+.notes h3{font-size:22px;margin:26px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.ph{background:var(--chip);border-radius:16px;padding:14px 16px 16px;border-top:5px solid var(--band)}
+.ph h4{margin:0;font-size:21px;line-height:1.2}
+.ph p{margin:6px 0 0}.ph .ex{color:var(--soft);font-style:italic}.ph .k{color:var(--navy);font-weight:500}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.list button{padding:6px 14px;background:var(--chip);font-size:14.5px}
+.list button[aria-current=true]{outline:2px solid var(--navy)}
+.list .st{color:var(--gold)}
+.lvh{margin:16px 0 0;font-size:15px;color:var(--soft);font-weight:600}
+@media(max-width:600px){.sheet{padding:14px 10px 16px 50px}.sheet::before{left:38px}.ln{margin-left:-46px;gap:8px}.who{width:36px;height:36px;font-size:15px;margin-left:4px}}
+</style>
+<section class="wrap" id="vLesson2">
+  <article class="sheet" id="sheet"><ol class="lines" id="lines"></ol></article>
+  <p class="note">줄을 누르면 그 줄만 들려줘요.</p>
+  <div class="notes" id="notes">
+    <h3>Phrases</h3>
+    <div class="grid" id="phr"></div>
+    <h3>다른 대화 고르기</h3>
+    <p class="note" style="margin:0">고르면 그 대화가 오늘 수업이 돼요. ★는 끝낸 대화예요.</p>
+    <div id="all"></div>
+  </div>
+</section>
+
+<style>
+.card{background:var(--chip);border-radius:20px;padding:18px 20px;margin:20px 0}
+.card h2{margin:0 0 6px;font-size:24px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ctl label{font-size:14.5px;color:var(--soft)}
+select,input[type=text],input[type=password],input[type=number]{min-height:44px;border-radius:12px;border:1.5px solid var(--rule);background:var(--paper);padding:8px 12px;font-size:16px}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:52vh;overflow:auto}
+.segs button{min-width:56px;padding:6px 10px;background:var(--paper);border:1.5px solid var(--rule);font-size:14px;font-variant-numeric:tabular-nums}
+.segs button.cur{background:var(--go);color:#fff;border-color:var(--go)}
+.card .btn:not(.main):not(.red){background:var(--paper)}
+.vrow{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+@media(max-width:600px){.vrow{grid-template-columns:minmax(0,1fr) auto}.vrow span{grid-column:1/-1}}
+</style>
+<main class="wrap" id="vWimpy" hidden>
+  <section class="card">
+    <h2>내 오디오로 쉐도잉</h2>
+    <p class="note" style="margin:0">윔피키드 같은 오디오북 파일을 고르면, 말이 끊기는 곳마다 문장 단위로 잘라 줘요. 한 문장 듣고 → 따라 말하고 → 다음 문장으로 저절로 넘어가요. 챕터 하나(30분 이하) 파일이 제일 좋아요.</p>
+    <div class="ctl">
+      <label class="btn main" for="wf" style="cursor:pointer">오디오 파일 고르기</label>
+      <input type="file" id="wf" accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav" hidden>
+      <span class="note" id="wInfo">아직 파일이 없어요.</span>
+    </div>
+    <div class="ctl">
+      <label>반복 <select id="wRep"><option value="1">1번</option><option value="2" selected>2번</option><option value="3">3번</option></select></label>
+      <label>자르기 <select id="wCut"><option value="0.32">짧게</option><option value="0.45" selected>보통</option><option value="0.7">길게</option></select></label>
+      <label>모드 <select id="wMode"><option value="shadow" selected>듣고 따라 말하기</option><option value="listen">이어서 듣기만</option></select></label>
+    </div>
+    <div class="ctl">
+      <button class="btn red big" id="wGo" disabled>▶ 쉐도잉 시작</button>
+      <button class="btn" id="wPrev" disabled>← 이전 문장</button>
+      <button class="btn" id="wNext" disabled>다음 문장 →</button>
+    </div>
+    <div class="say" id="wSay" hidden><b id="wSayT">듣기</b><div class="bar2"><i id="wBar"></i></div></div>
+    <div class="segs" id="segs"></div>
+  </section>
+</main>
+
+<main class="wrap" id="vSet" hidden>
+  <section class="card kr">
+    <h2>성우 목소리 (일레븐랩스)</h2>
+    <p class="note" id="keySrc" style="margin:0"></p>
+    <div class="ctl"><input type="password" id="elIn" placeholder="sk_ 로 시작하는 API 키 붙여넣기" autocomplete="off" style="flex:1 1 260px"><button class="btn" id="elClear" hidden>이 앱 키 지우기</button></div>
+    <p class="note">키는 이 기기 안에만 저장되고 어디에도 올라가지 않아요.</p>
+    <div class="ctl"><button class="btn" id="credit">남은 글자 확인</button><span class="note" id="creditT"></span></div>
+    <div class="ctl"><label>이 앱 한 달 한도 <input type="number" id="cap" min="0" step="500" style="width:8em"> 글자</label><span class="note" id="usedT"></span></div>
+    <div class="ctl"><label>모델 <select id="model"><option value="eleven_v4">v4 · 가장 자연스러움</option><option value="eleven_multilingual_v2">v2 · 안정적</option><option value="eleven_flash_v2_5">Flash · 글자 절약(반값)</option></select></label></div>
+  </section>
+  <section class="card kr">
+    <h2>역할별 목소리</h2>
+    <p class="note" style="margin:0">영국 억양 목소리가 위에 나와요. ▶를 누르면 짧게 들어 볼 수 있어요(몇십 글자 씀).</p>
+    <div id="vrows"></div>
+    <p class="note" id="vNote"></p>
+  </section>
+  <section class="card kr">
+    <h2>수업 방식</h2>
+    <div class="ctl"><label>말하기 속도 <select id="rate"><option value="1">보통</option><option value="0.85">조금 천천히</option><option value="0.75">천천히</option></select></label></div>
+    <div class="ctl"><label>따라 말할 시간 <select id="gap"><option value="1.1">짧게</option><option value="1.4">보통</option><option value="1.9">넉넉히</option></select></label></div>
+    <div class="ctl"><label>복습 대화 수 <select id="revN"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select></label></div>
+  </section>
+  <p class="note kr">대화와 설명은 연습용으로 새로 쓴 글이에요. 레벨 1~3은 하준이, 4~5는 아빠 눈높이예요.</p>
+</main>
+
+<script>
+{
+const LV=[
+{n:1,en:"Starter",ko:"입문",d:[
+{t:"Rise and shine",sc:"It's morning. Mum wakes Leo up.",l:["Mum|Rise and shine, Leo! It's time to get up.","Leo|Five more minutes, please.","Mum|No, come on. Breakfast is ready.","Leo|What's for breakfast?","Mum|Toast and eggs. Hurry up!","Leo|OK, I'm coming. Good morning, Mum!","Mum|Good morning, sleepyhead."],p:[["Rise and shine","A happy way to say 'wake up and get out of bed'.","Rise and shine, everyone! It's a sunny day.","일어나렴! (아침에 깨울 때)"],["Five more minutes","We say this when we want to stay in bed, or keep playing, a little longer.","Can I play for five more minutes?","5분만 더요"],["I'm coming","It means 'I am on my way to you now'.","Dinner's ready! I'm coming!","지금 가요"],["sleepyhead","A kind, funny name for someone who is still sleepy.","Wake up, sleepyhead!","잠꾸러기"]]},
+{t:"Can I have a go?",sc:"Leo and Mia are at the park. Mia is on the swing.",l:["Leo|Hi, Mia! Can I have a go on the swing?","Mia|Yes, in a minute. I've only just got on.","Leo|OK. I'll wait here.","Mia|Right. Your turn now!","Leo|Thanks! Can you push me?","Mia|Sure. Hold on tight!","Leo|Wheee! Higher, higher!"],p:[["have a go","To try something, or to have a turn. British people say this a lot.","Can I have a go on your scooter?","한번 해 봐도 돼?"],["in a minute","Soon, but not right now.","I'll tidy up in a minute.","금방, 조금 이따가"],["Your turn","Now it is your time to play.","I've finished. Your turn!","네 차례야"],["Hold on tight","Hold something very hard so you don't fall.","Hold on tight on the roller coaster!","꽉 잡아"]]},
+{t:"Look at this!",sc:"Leo finds something in the garden.",l:["Leo|Dad! Look at this!","Dad|Wow, what is it?","Leo|It's a beetle. It's shiny and green.","Dad|Be careful. Don't squash it.","Leo|I won't. Can I keep it?","Dad|Let's look at it, then let it go. It lives here.","Leo|OK. Bye-bye, little beetle!"],p:[["Look at this!","We say this when we want someone to see something interesting.","Look at this! I found a big snail.","이것 좀 봐!"],["Be careful","Watch what you are doing so nobody gets hurt.","Be careful, the floor is wet.","조심해"],["squash","To press something hard so it goes flat.","Don't squash the sandwiches in your bag.","찌부러뜨리다"],["let it go","To let an animal be free again.","We caught a butterfly, then we let it go.","놓아주다"]]},
+{t:"I'm starving",sc:"It's lunchtime. Leo is very hungry.",l:["Leo|Dad, I'm starving!","Dad|Lunch is nearly ready. Wash your hands, please.","Leo|Done! What are we having?","Dad|Pasta with tomato sauce.","Leo|Yummy! Can I have a big bowl?","Dad|Help yourself. There's lots.","Leo|Thanks, Dad. This is delicious!"],p:[["I'm starving","A fun way to say 'I am very, very hungry'.","After judo, I'm always starving.","배고파 죽겠어요"],["nearly ready","Almost ready, very soon.","The cake is nearly ready.","거의 다 됐어"],["What are we having?","A question about what food we are going to eat.","What are we having for dinner?","뭐 먹어요?"],["Help yourself","Take as much as you want. You don't need to ask.","There are biscuits on the table. Help yourself!","마음껏 먹어"]]},
+{t:"It's pouring",sc:"It's raining. Leo wants to go out.",l:["Leo|Mum, can we go to the park?","Mum|Not now. Look outside. It's pouring!","Leo|Oh no. Can I put my wellies on?","Mum|Not today. It's too cold and windy.","Leo|So what can we do?","Mum|Let's stay in and build a den.","Leo|Yes! A den with blankets!"],p:[["It's pouring","It is raining a lot.","Take an umbrella. It's pouring.","비가 쏟아져"],["wellies","Rubber boots for rain and mud. A British word.","Put your wellies on, it's muddy.","장화"],["stay in","Stay at home and not go out.","It's cold, so let's stay in today.","집에 있다"],["build a den","Make a little hiding house from blankets and cushions.","We built a den under the table.","이불로 아지트를 만들다"]]},
+{t:"Night night",sc:"It's bedtime. Dad tucks Leo in.",l:["Dad|Time for bed, Leo. Teeth brushed?","Leo|Yes, all done.","Dad|Good boy. Hop into bed.","Leo|Can you read me a story?","Dad|Just one. Then it's lights out.","Leo|OK. Night night, Dad.","Dad|Night night. Sweet dreams."],p:[["Hop into bed","Get into bed quickly. 'Hop' makes it sound fun.","Pyjamas on, then hop into bed!","침대에 쏙 들어가"],["lights out","Time to turn off the lights and go to sleep.","It's nine o'clock. Lights out!","불 끌 시간"],["Night night","A sweet way to say 'goodnight', often to children.","Night night, Grandma!","잘 자요"],["Sweet dreams","I hope you have nice dreams.","Goodnight and sweet dreams.","좋은 꿈 꿔"]]}]},
+{n:2,en:"Elementary",ko:"초급",d:[
+{t:"Have another go",sc:"Leo is at judo class. The coach is teaching a throw.",l:["Coach|Right, everyone, line up! Leo, you're with Sam.","Leo|OK, Coach.","Coach|Grab his sleeve and his collar. Now, step in and throw!","Leo|Oops! I fell over.","Coach|Don't worry. Have another go.","Leo|Step in... and throw! I did it!","Coach|Well done! That was brilliant."],p:[["line up","Stand in a line, one next to another.","Line up by the door, please.","줄 서"],["Have another go","Try again.","You missed the ball. Have another go!","한 번 더 해 봐"],["Well done","Good job! You did it well.","Well done for finishing your homework.","잘했어"],["brilliant","Very, very good. British people use it all the time.","That film was brilliant!","최고야, 멋져"]]},
+{t:"I can't find it anywhere",sc:"Leo has lost his water bottle at school.",l:["Leo|Ms Green, have you seen my water bottle?","Ms Green|What does it look like?","Leo|It's blue, with a dinosaur on it.","Ms Green|Where did you have it last?","Leo|In the playground, I think. I can't find it anywhere.","Ms Green|Let's check the lost property box.","Leo|There it is! Thank you, Ms Green."],p:[["What does it look like?","A question about the colour, shape or size of something.","I lost my cat. What does it look like? It's black and white.","어떻게 생겼어?"],["Where did you have it last?","Where was the last place you saw it? This helps you find lost things.","I can't find my hat. Where did you have it last?","마지막으로 어디서 봤어?"],["can't find it anywhere","I have looked everywhere and it is not there.","I can't find my left shoe anywhere!","아무 데도 없어"],["lost property","A box or room for things that people have lost. A British word.","Check lost property for your jumper.","분실물 보관함"]]},
+{t:"I'd love to",sc:"Mia invites Leo to her birthday party.",l:["Mia|Leo, it's my birthday on Saturday.","Leo|Happy birthday! How old will you be?","Mia|Eight! Would you like to come to my party?","Leo|I'd love to! What time does it start?","Mia|At two o'clock. It's at the trampoline park.","Leo|Brilliant! I can't wait.","Mia|See you there!"],p:[["Would you like to come","A polite way to invite someone.","Would you like to come to the beach with us?","올래? (초대할 때)"],["I'd love to","A happy way to say 'yes' to an invitation.","Would you like to play? I'd love to!","정말 좋아!"],["What time does it start?","A question about when something begins.","The film is tonight. What time does it start?","몇 시에 시작해?"],["I can't wait","I am very excited about something that will happen soon.","We're going to the zoo tomorrow. I can't wait!","너무 기대돼"]]},
+{t:"How much is it?",sc:"Leo is buying a treat at the corner shop.",l:["Shopkeeper|Hello there. What can I get you?","Leo|Hello. How much is this chocolate bar?","Shopkeeper|That's one pound twenty.","Leo|Hmm, I've got one pound fifty.","Shopkeeper|Then you can have it, and here's thirty pence change.","Leo|Thank you very much!","Shopkeeper|You're welcome. Bye for now!"],p:[["What can I get you?","A shopkeeper asks this. It means 'What would you like to buy?'","Hello! What can I get you today?","뭐 드릴까요?"],["How much is","We use this to ask the price.","How much is that toy car?","얼마예요?"],["change","The money you get back when you pay too much.","Here's your change: fifty pence.","거스름돈"],["Bye for now","A friendly way to say goodbye. We will see you again.","Bye for now! See you next week.","또 봐요"]]},
+{t:"Nice one!",sc:"Leo and his friend Sam are playing football in the garden.",l:["Sam|Pass it to me, Leo!","Leo|Here you go!","Sam|Thanks! Shoot... GOAL!","Leo|Nice one, Sam!","Sam|Your turn. Go on, kick it hard!","Leo|Oh no! It went over the fence.","Sam|Never mind. Let's go and get it."],p:[["Pass it to me","Kick or throw the ball to me.","I'm free! Pass it to me!","나한테 패스해"],["Nice one","Well done! Great job! Very British.","You scored? Nice one!","나이스!"],["Go on","We say this to help someone be brave and try.","Go on, jump in the pool!","어서 해 봐"],["Never mind","It's OK. It doesn't matter. Don't worry.","You dropped your ice cream? Never mind, have mine.","괜찮아, 신경 쓰지 마"]]},
+{t:"I don't feel well",sc:"Leo comes home from a party with a tummy ache.",l:["Leo|Mum, I don't feel well.","Mum|Oh dear. What's wrong?","Leo|I've got a tummy ache.","Mum|Did you eat too many sweets at the party?","Leo|Maybe... just a few.","Mum|Have a little rest on the sofa. You'll feel better soon.","Leo|Thanks, Mum. No more sweets today."],p:[["I don't feel well","I feel ill. Something is not right with my body.","I don't feel well. Can I stay home?","몸이 안 좋아요"],["What's wrong?","A kind question when someone looks sad or ill.","You look sad. What's wrong?","무슨 일이야? 어디 아파?"],["tummy ache","A pain in your tummy. 'Tummy' is a child's word for stomach.","Too much cake gives me a tummy ache.","배 아픔"],["You'll feel better soon","I think you will be OK very soon.","Drink some water. You'll feel better soon.","곧 괜찮아질 거야"]]}]},
+{n:3,en:"Intermediate",ko:"중급",d:[
+{t:"Get a move on",sc:"It's a busy school morning, and they're late.",l:["Mum|Leo, get a move on! We're running late.","Leo|I can't find my other shoe!","Mum|It's under the stairs, where you left it.","Leo|Got it! Have I got everything?","Mum|Bag, coat, lunchbox... yes, you're good to go.","Leo|Wait, my reading book!","Mum|Quick, grab it. We'll have to run for the bus."],p:[["get a move on","Hurry up. Informal British English.","Get a move on, the film starts in five minutes!","서둘러"],["running late","We are going to be late.","Sorry, I'm running late. See you at ten.","늦어지고 있어"],["Have I got everything?","A question to check you are not forgetting anything.","Keys, phone, wallet... have I got everything?","다 챙겼나?"],["good to go","Ready to start or to leave.","Shoes on? Great, you're good to go.","준비 끝"]]},
+{t:"Fancy swapping?",sc:"Leo and Mia look in their lunchboxes at school.",l:["Mia|What have you got in your packed lunch?","Leo|Cheese sandwiches and an apple. What about you?","Mia|Ham sandwiches and crisps. Fancy swapping?","Leo|Hmm, I'm not keen on ham.","Mia|Fair enough. Do you want some crisps, then?","Leo|Ooh, yes please! You can have half my apple.","Mia|Deal!"],p:[["packed lunch","Food you bring from home in a box. 'Crisps' are what Americans call chips.","I take a packed lunch to school every day.","싸 온 도시락"],["Fancy swapping?","Fancy...? means 'Would you like...?' Very British.","Fancy a game of cards?","바꿔 먹을래?"],["not keen on","I don't really like it.","I'm not keen on spicy food.","별로 안 좋아해"],["Fair enough","OK, I understand. That's reasonable.","You're tired? Fair enough, let's go home.","그럴 만하네, 알았어"],["Deal!","Yes, I agree to that.","I'll tidy up if you make pancakes. Deal!","좋아, 그렇게 하자!"]]},
+{t:"Give me a hand",sc:"Leo helps Grandad build a bug hotel in the garden.",l:["Grandad|Leo, can you give me a hand? We're building a bug hotel.","Leo|A hotel for bugs? Cool!","Grandad|Pass me those sticks and pine cones, will you?","Leo|Here you go. Where do the beetles sleep?","Grandad|In these little holes. Hold on, let me fix this bit.","Leo|Can we put some leaves in too?","Grandad|Good idea. There we go - that'll do nicely."],p:[["give me a hand","Help me.","Can you give me a hand with these bags?","좀 도와줄래?"],["will you?","Added to the end of a request to make it friendly.","Shut the door, will you?","~해 줄래?"],["Hold on","Wait a moment.","Hold on, I need to find my keys.","잠깐만"],["that'll do","That is good enough. We can stop now.","Two spoons of sugar? That'll do.","그거면 됐어"]]},
+{t:"I'm not bothered",sc:"It's film night. Dad and Leo choose what to watch.",l:["Dad|Right, it's film night. What do you fancy watching?","Leo|I don't know. It's up to you.","Dad|How about the one with the talking dragon?","Leo|I'm not bothered. Can we watch the robot one?","Dad|We've seen it three times!","Leo|I know, but it's my favourite.","Dad|Go on, then. I'll make the popcorn."],p:[["What do you fancy","What would you like? British people use 'fancy' a lot.","What do you fancy for dinner?","뭐 하고 싶어? 뭐 먹고 싶어?"],["It's up to you","You can decide.","Pizza or pasta? It's up to you.","네가 정해"],["I'm not bothered","I don't really mind. British English.","Red or blue? I'm not bothered.","난 상관없어"],["Go on, then","OK, I'll say yes (even if I wasn't sure at first).","One more biscuit? Go on, then.","그래, 알았어"]]},
+{t:"Pack it in!",sc:"Leo and his big cousin Jack start to argue.",l:["Leo|Mum! Jack keeps poking me!","Jack|I'm only messing about.","Mum|Right, you two, pack it in!","Leo|But he started it!","Mum|I don't care who started it. Say sorry, both of you.","Jack|Sorry, Leo.","Leo|Sorry, Jack. Do you want to play Lego instead?"],p:[["keeps poking","Keep + -ing: do something again and again.","My little sister keeps singing the same song.","계속 쿡쿡 찔러"],["messing about","Playing in a silly way, not being serious.","Stop messing about and finish your dinner.","장난치다"],["pack it in","Stop doing that! British, and a bit strict.","You're too noisy. Pack it in!","그만해!"],["he started it","He did it first! Children say this in arguments.","Don't blame me, she started it!","쟤가 먼저 그랬어요"]]},
+{t:"It's wobbly",sc:"Leo has a loose tooth.",l:["Leo|Dad, my tooth is really wobbly.","Dad|Let me see. Ooh, it's nearly out!","Leo|It feels funny when I bite.","Dad|Just leave it. It'll come out on its own.","Leo|Dad! It came out in my sandwich!","Dad|Brilliant! Pop it under your pillow tonight.","Leo|Maybe the tooth fairy will bring me a pound!"],p:[["wobbly","Moving a little from side to side, not firm.","This table is wobbly.","흔들흔들한"],["on its own","By itself, without help.","The door closed on its own.","저절로"],["Pop it","Put it somewhere quickly. Informal British English.","Pop your coat on the hook.","쏙 넣어 둬"],["the tooth fairy","A pretend fairy who takes a tooth from under your pillow and leaves a coin.","The tooth fairy left me a shiny coin!","이빨 요정"]]}]},
+{n:4,en:"Upper",ko:"중상급",d:[
+{t:"Butterflies",sc:"Leo is nervous before his first judo competition.",l:["Leo|Dad, I've got butterflies in my stomach.","Dad|That's normal before a competition. Everyone gets nervous.","Leo|What if I lose in the first round?","Dad|Then you'll learn something. Just give it your best shot.","Leo|But the other boy looks really strong.","Dad|Stay low, keep your grips, and don't give up. You can pull it off.","Leo|OK. Here goes!"],p:[["butterflies in my stomach","A nervous, fluttery feeling inside before something important.","I always get butterflies in my stomach before a test.","긴장돼서 속이 울렁거려"],["give it your best shot","Try as hard as you can.","The race is hard, but give it your best shot.","최선을 다해 봐"],["give up","Stop trying.","Don't give up, you're nearly there!","포기하다"],["pull it off","Succeed at something difficult.","Nobody thought he could win, but he pulled it off.","해내다"],["Here goes!","We say this just before we try something scary or hard.","Here goes! I'm jumping in.","자, 간다!"]]},
+{t:"It's a tip",sc:"Mum looks into Leo's bedroom.",l:["Mum|Leo, your room is a tip! I can't even see the floor.","Leo|I'll tidy it up later.","Mum|No, now, please. Put your toys away and sort out your clothes.","Leo|But it'll take ages!","Mum|Not if you get on with it. Ten minutes, tops.","Leo|Fine... Done! Come and have a look.","Mum|Wow, much better. Now, was that so hard?"],p:[["a tip","A very messy place. British slang.","After the party, the kitchen was a tip.","완전 난장판"],["put away","Put things back in their proper place.","Put your books away before dinner.","제자리에 치우다","Put your toys away"],["sort out","Organise something, or fix a problem.","Let's sort out these photos.","정리하다"],["take ages","Take a very long time.","The bus always takes ages.","엄청 오래 걸리다"],["get on with it","Start doing it and keep going.","Stop talking and get on with it.","얼른 해"]]},
+{t:"Break the ice",sc:"Leo has just been to a new wrestling club.",l:["Dad|How was your first day at wrestling club?","Leo|A bit scary at first. I didn't know anyone.","Dad|Did you manage to make any friends?","Leo|Sort of. A boy called Ollie broke the ice. He asked if I wanted to be his partner.","Dad|That was kind of him. Do you get on with him?","Leo|Yeah, he's really funny. We're going to hang out after class next week.","Dad|Sounds like you're settling in nicely."],p:[["at first","At the beginning (but not later).","At first I didn't like it, but now I love it.","처음에는"],["break the ice","Do or say something to make new people feel relaxed.","She told a joke to break the ice.","어색함을 깨다","broke the ice"],["get on with someone","Have a friendly relationship.","I get on really well with my cousin.","~와 잘 지내다","get on with him"],["hang out","Spend time together for fun.","We hang out at the park on Saturdays.","같이 놀다"],["settle in","Start to feel comfortable in a new place.","It took a week to settle in at the new school.","적응하다","settling in"]]},
+{t:"Own up",sc:"There's a crash in the living room.",l:["Mum|What was that noise? Oh no, Grandma's vase!","Leo|Erm... it wasn't me.","Mum|Leo, look at me. I'd rather you owned up.","Leo|OK... it was me. I was throwing my ball inside. It was an accident.","Mum|Thank you for telling the truth. That took courage.","Leo|Are you cross with me?","Mum|A little. But there's no use crying over spilt milk. Let's clean it up together."],p:[["own up","Say that you did something wrong.","Who ate the last cake? Come on, own up!","잘못을 인정하다","owned up"],["It was an accident","I didn't do it on purpose.","Sorry I stepped on your foot. It was an accident.","일부러 그런 거 아니에요"],["cross","Angry. A British word, softer than 'angry'.","Dad was cross because we were late.","화난"],["no use crying over spilt milk","It has already happened, so being upset won't help.","You missed the bus? No use crying over spilt milk.","엎질러진 물이야"]]},
+{t:"Chucking it down",sc:"Dad and Leo are putting up a tent in the rain.",l:["Leo|Dad, the tent's falling down!","Dad|Hang on, I'll sort it out. Can you hold this pole?","Leo|It's chucking it down! Everything's getting wet.","Dad|Let's set it up properly and get inside.","Leo|This camping trip is a disaster.","Dad|Come on, let's make the best of it. Hot chocolate and torches?","Leo|OK, that does sound fun. Can we tell scary stories?"],p:[["Hang on","Wait a moment. Informal.","Hang on, I'm nearly ready.","잠깐만"],["chucking it down","Raining very heavily. British slang.","Don't go out, it's chucking it down.","비가 억수같이 와"],["set up","Put something in place so it is ready to use.","Let's set up the game on the table.","설치하다","set it up"],["make the best of it","Try to enjoy a situation that isn't perfect.","The beach was closed, so we made the best of it.","그래도 최대한 즐기다"],["torch","A small light you carry. Americans say 'flashlight'.","Take a torch, it's dark outside.","손전등","torches"]]},
+{t:"Get the hang of it",sc:"Mum is teaching Leo to ride a bike without stabilisers.",l:["Leo|I keep falling off! I'll never learn.","Mum|Don't say that. Everyone falls off at the start.","Leo|My knees hurt.","Mum|Let's have a quick break, then try again. Keep at it.","Leo|Will you hold the back of the seat?","Mum|Yes... and now I'm letting go... You're doing it on your own!","Leo|I've got the hang of it! Look, Mum, no help!"],p:[["fall off","Fall from a bike, a horse, a wall...","Hold on, or you'll fall off!","떨어지다, 넘어지다","falling off"],["Keep at it","Don't stop trying.","Piano is hard, but keep at it.","계속 해 봐"],["let go","Stop holding something.","Don't let go of the rope!","손을 놓다","letting go"],["get the hang of it","Learn how to do something, after practice.","Swimming was hard, but I got the hang of it.","요령을 터득하다","got the hang of it"]]}]},
+{n:5,en:"Advanced",ko:"고급·아빠",d:[
+{t:"Long time no see",sc:"Two old friends bump into each other in London.",l:["Tom|Jae! Long time no see! How've you been keeping?","Jae|Not bad at all, cheers. Same old, same old, really. How about you?","Tom|Oh, can't complain. Run off my feet at work, but that's nothing new.","Jae|We should grab a coffee and have a proper catch-up.","Tom|Definitely. Are you free at some point next week?","Jae|Thursday's looking good. I'll drop you a text.","Tom|Perfect. Great to bump into you!"],p:[["How've you been keeping?","A warm British way to ask how someone has been, often after a long time.","Hello, Mrs Jones! How've you been keeping?","그동안 어떻게 지냈어?"],["Same old, same old","Nothing has changed; life is as usual.","How's work? Same old, same old.","늘 똑같지 뭐"],["run off my feet","Extremely busy.","The café was run off its feet all day.","정신없이 바빠"],["catch-up","A chat to share each other's news.","Let's have a proper catch-up over lunch.","밀린 이야기 나누기","proper catch-up"],["drop you a text","Send you a short message.","I'll drop you a text when I arrive.","문자 줄게"],["bump into","Meet someone by chance.","I bumped into my old teacher at the station.","우연히 마주치다"]]},
+{t:"Typical!",sc:"Two commuters on a station platform.",l:["Anna|Don't tell me - the eight fifteen's been cancelled again.","Ben|Typical! That's the third time this week.","Anna|It's an absolute nightmare. I've got a meeting at nine.","Ben|You could always hop on the bus to the next station.","Anna|Good shout. It'll take a bit longer, but I'll have to make do.","Ben|Let me know if you make it in time.","Anna|Will do. Fingers crossed!"],p:[["Typical!","Said with annoyance: this bad thing always seems to happen.","It started raining as soon as I left the house. Typical!","역시나! (짜증)"],["an absolute nightmare","A very difficult or annoying situation.","Parking in town is an absolute nightmare.","완전 최악"],["Good shout","Good idea. Informal British English.","Let's get a taxi. Good shout!","좋은 생각이야"],["make do","Manage with what you have, even if it's not ideal.","There's no milk, so we'll have to make do with water.","있는 걸로 그럭저럭 해결하다"],["Fingers crossed","I hope things go well.","My exam results come out today. Fingers crossed!","잘되길 빌어"]]},
+{t:"Put the kettle on",sc:"Mark gets home after a long day.",l:["Sue|You look shattered. Long day?","Mark|Don't ask. I'm absolutely gasping for a cuppa.","Sue|Sit yourself down, I'll put the kettle on.","Mark|You're a star. Milk, no sugar, please.","Sue|Coming right up. Fancy a biscuit with that?","Mark|Go on, then - you've twisted my arm.","Sue|Ha! It didn't take much twisting."],p:[["shattered","Extremely tired. British English.","After the marathon I was completely shattered.","녹초가 된"],["gasping for a cuppa","Really wanting a cup of tea.","I've been in meetings all morning. I'm gasping for a cuppa.","차 한잔이 너무 간절해"],["put the kettle on","Boil water to make tea. In Britain it's the first thing you do for a guest.","Come in! I'll put the kettle on.","물 올릴게 (차 끓이자)"],["You're a star","Thank you, you're very kind.","You fixed my bike? You're a star!","정말 고마워, 최고야"],["twist someone's arm","Persuade someone (often joking, when they wanted to anyway).","Another slice of cake? Well, if you twist my arm...","못 이기는 척 넘어가다","twisted my arm"]]},
+{t:"A bit nippy",sc:"Neighbours chat about the weather at the bus stop.",l:["Liz|Brr, it's a bit nippy this morning, isn't it?","Paul|Nippy? It's absolutely freezing! I should've worn a thicker coat.","Liz|Mind you, it's meant to brighten up later.","Paul|That's what they said yesterday, and it tipped it down all afternoon.","Liz|True. You can never trust the forecast.","Paul|Well, at least it's not windy. Every cloud and all that.","Liz|Ha, very true. Right, I'd better get going."],p:[["nippy","Quite cold. Informal British English.","Take a jumper, it's a bit nippy.","쌀쌀한"],["Mind you","Used to add a point that slightly changes what you just said.","The hotel was expensive. Mind you, the breakfast was amazing.","그래도, 하긴"],["it's meant to","It is expected to (often about weather or plans).","It's meant to be sunny at the weekend.","~할 거래"],["tip it down","Rain very heavily. British English.","It tipped it down during the match.","비가 퍼붓다","tipped it down"],["Every cloud","Short for 'every cloud has a silver lining': there's something good in every bad situation.","I lost my job, but every cloud... now I can travel.","전화위복"],["I'd better get going","I should leave now.","It's late. I'd better get going.","이만 가 봐야겠어"]]},
+{t:"Snowed under",sc:"Dan is still working late at the office.",l:["Kate|Are you still at your desk? It's gone seven!","Dan|I know. I'm completely snowed under this week.","Kate|Is it that report for the board?","Dan|Yep. I'm up to my eyes in figures and the deadline's tomorrow.","Kate|Why don't you call it a day and come in early instead? You'll think more clearly.","Dan|You've got a point. I'm running on empty.","Kate|Go home and get some rest. It'll still be here in the morning."],p:[["It's gone seven","It's already after seven o'clock. British English.","Hurry up, it's gone nine!","벌써 7시 넘었어"],["snowed under","Having far too much work.","I can't come out tonight, I'm snowed under.","일에 파묻힌"],["up to my eyes in","Very busy with, or surrounded by, something.","I'm up to my eyes in emails.","~에 허우적대는"],["call it a day","Stop working for today.","We've done enough. Let's call it a day.","오늘은 여기까지"],["running on empty","Very tired, with no energy left.","I've slept four hours. I'm running on empty.","방전 상태야"]]},
+{t:"Leaps and bounds",sc:"Dad meets Leo's teacher at parents' evening.",l:["Ms Hill|Thanks for coming in. I'm really pleased with how Leo's getting on.","Dad|That's great to hear. How's his reading?","Ms Hill|He's come on leaps and bounds this term. He's reading chapter books now.","Dad|Brilliant. Anything we should be working on at home?","Ms Hill|Well, he can be a bit of a chatterbox in class. He finds it hard to settle down.","Dad|That doesn't surprise me! We'll have a word with him.","Ms Hill|Overall, though, he's doing really well. Keep it up!"],p:[["getting on","Making progress (at school, work...).","How's your son getting on at his new school?","잘 해 나가다"],["come on leaps and bounds","Improve very quickly.","Her swimming has come on leaps and bounds.","일취월장하다"],["chatterbox","Someone who talks a lot.","My daughter is a real chatterbox.","수다쟁이"],["settle down","Become calm and quiet.","Settle down, everyone. The lesson is starting.","차분해지다"],["have a word with","Speak to someone, often about a problem.","I'll have a word with the neighbours about the noise.","~와 따로 얘기하다"],["Keep it up","Continue doing well.","Great marks! Keep it up.","계속 그렇게 해"]]}]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
+const P=Object.assign({lv:2,pick:null,done:[],rate:1,gap:1.4,revN:2,model:'eleven_v4',cap:9000,used:{},vF:'',vM:'',vKidF:'',vKidM:'',elKey:''},J('daily-step.prefs'));
+const save=()=>{try{localStorage.setItem('daily-step.prefs',JSON.stringify(P))}catch(e){}};
+const FALL={Lily:'pFZP5JQG7iQjIQuC4Bku',Alice:'Xb7hH8MSUJpSbSDYk0k2',George:'JBFqnCBsd6RMkjVDRZzb',Daniel:'onwK4e9ZLuTAKqWW03F9'};
+if(!P.vF)P.vF=FALL.Lily;if(!P.vKidF)P.vKidF=FALL.Alice;if(!P.vM)P.vM=FALL.George;if(!P.vKidM)P.vKidM=FALL.Daniel;
+const FEM=new Set(["Mum","Mia","Ms Green","Grandma","Anna","Sue","Liz","Kate","Ms Hill"]);
+const KIDS=new Set(["Leo","Mia","Sam","Jack","Ollie"]);
+const isF=s=>FEM.has(s)||/\b(mum|mom|grandma|gran|nan|ms|mrs|miss|aunt|sister|girl|narrator)\b/i.test(s);
+const isKid=s=>KIDS.has(s)||/\b(boy|girl|kid|child)\b/i.test(s);
+const COLS=['#c8102e','#1f3a6e','#2e7d4f','#b5651d','#6a3d9a'];
+const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const usedNow=()=>P.used[monthKey()]||0;
+
+/* ---------- dialogues ---------- */
+const norm=(d,lv,id)=>({id,lv,t:d.t,sc:d.sc,lines:d.l.map(x=>{const i=x.indexOf('|');return{s:x.slice(0,i).trim(),t:x.slice(i+1).trim()}}),ph:d.p.map(a=>({p:a[0],m:a[1],ex:a[2],ko:a[3],k:a[4]||a[0]}))});
+const ALL=LV.map(l=>l.d.map((d,i)=>norm(d,l.n,'L'+l.n+'-'+(i+1))));
+const byId=id=>ALL.flat().find(d=>d.id===id);
+const done=new Set(P.done);
+function today(){
+  if(P.pick&&byId(P.pick))return byId(P.pick);
+  for(let lv=P.lv;lv<=5;lv++){const d=ALL[lv-1].find(x=>!done.has(x.id));if(d)return d}
+  return ALL[P.lv-1][0];
+}
+function reviews(d){const ids=P.done.filter(id=>id!==d.id).slice(-P.revN).reverse();return ids.map(byId).filter(Boolean)}
+const sp=d=>[...new Set(d.lines.map(x=>x.s))];
+const kidRole=d=>{const s=sp(d);return s.find(x=>x==='Leo')||s.find(isKid)||s[s.length>1?1:0]};
+const lineFor=(d,p)=>d.lines.find(l=>l.t.toLowerCase().includes(p.k.toLowerCase()));
+function hi(t,ph){let h=esc(t);for(const p of ph){const k=esc(p.k);const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');h=h.replace(re,m=>'<mark>'+m+'</mark>')}return h}
+
+/* ---------- ElevenLabs key, voices, cache ---------- */
+function keyInfo(){
+  if((P.elKey||'').trim())return{k:P.elKey.trim(),src:'이 앱'};
+  const s=J('swim.prefs');if((s.elKey||'').trim())return{k:s.elKey.trim(),src:'밤의 쉼표'};
+  const d=J('insect-dojo.prefs');if((d.elkey||'').trim())return{k:d.elkey.trim(),src:'곤충 도장'};
+  return{k:'',src:''};
+}
+let VOICES=[];
+function voiceMap(d){
+  const used=new Set(),m={};
+  for(const s of sp(d)){
+    const f=isF(s),kid=isKid(s),pref=f?(kid?P.vKidF:P.vF):(kid?P.vKidM:P.vM);
+    const g=f?'female':'male';
+    const pool=[pref].concat(f?[P.vF,P.vKidF,FALL.Lily,FALL.Alice]:[P.vM,P.vKidM,FALL.George,FALL.Daniel],VOICES.filter(v=>v.g===g).map(v=>v.id),VOICES.map(v=>v.id));
+    const v=pool.find(x=>x&&!used.has(x))||pref;used.add(v);m[s]=v;
+  }
+  m.Narrator=P.vF;return m;
+}
+const ck=(v,t)=>v+'|'+P.model+'|'+t;
+const mem=new Map();
+const DB={p:null,
+  open(){if(this.p)return this.p;this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('daily-step',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.p},
+  op(mode,fn){return new Promise(res=>{const tm=setTimeout(()=>res(null),3000);this.open().then(db=>{const tx=db.transaction('clips',mode);const r=fn(tx.objectStore('clips'));r.onsuccess=()=>{clearTimeout(tm);res(r.result||null)};r.onerror=()=>{clearTimeout(tm);res(null)}}).catch(()=>{clearTimeout(tm);res(null)})})},
+  get(k){return this.op('readonly',s=>s.get(k))},put(k,v){return this.op('readwrite',s=>s.put(v,k))}
+};
+async function cached(key){if(mem.has(key))return mem.get(key);const v=await DB.get(key);if(v&&v.buffer){const u=URL.createObjectURL(new Blob([v.buffer],{type:v.mime||'audio/mpeg'}));mem.set(key,u);return u}return null}
+async function elError(r){const j=await r.json().catch(()=>({}));const d=j.detail||{};const t=String(d.status||d.code||'')+' '+String(d.message||(typeof j.detail==='string'?j.detail:''));
+  if(/quota|credit/i.test(t)||r.status===402)return{code:'quota'};if(r.status===401)return{code:'key'};if(r.status===429)return{code:'busy'};return{code:'fail',msg:'ElevenLabs '+r.status}}
+async function synth(text,voice){
+  if(window.__fakeSynth)return window.__fakeSynth(text,voice);
+  const k=keyInfo().k;if(!k)throw{code:'nokey'};
+  const vs=P.model==='eleven_multilingual_v2'?{stability:0.5,similarity_boost:0.75,style:0.2,use_speaker_boost:true}:{stability:0.5,similarity_boost:0.75};
+  for(let a=0;a<2;a++){
+    let r;try{r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':k,'content-type':'application/json',accept:'audio/mpeg'},body:JSON.stringify({text,model_id:P.model,voice_settings:vs})})}catch(e){throw{code:'net'}}
+    if(r.ok)return{buffer:await r.arrayBuffer(),mime:'audio/mpeg'};
+    const e=await elError(r);if((e.code==='busy'||r.status>=500)&&a===0){await new Promise(z=>setTimeout(z,3000));continue}throw e;
+  }
+}
+async function clip(text,voice){
+  const key=ck(voice,text);const c=await cached(key);if(c)return c;
+  if(usedNow()+text.length>P.cap)throw{code:'cap'};
+  const v=await synth(text,voice);P.used[monthKey()]=usedNow()+text.length;save();
+  DB.put(key,v);const u=URL.createObjectURL(new Blob([v.buffer],{type:v.mime}));mem.set(key,u);return u;
+}
+const ERR={nokey:'일레븐랩스 키가 없어요. 설정 탭에서 키를 넣어 주세요.',key:'일레븐랩스 키가 맞지 않아요. 설정에서 다시 넣어 주세요.',quota:'일레븐랩스 이번 달 글자를 다 썼어요. 이미 받아 둔 대화로 해 주세요.',cap:'이 앱의 한 달 한도에 닿았어요. 설정에서 한도를 올리거나 다음 달에 해요.',net:'인터넷 연결을 확인해 주세요.',busy:'일레븐랩스가 바빠요. 잠시 후 다시 해 주세요.',play:'소리를 틀 수 없었어요. 화면을 한 번 누르고 다시 해 주세요.',fail:'목소리를 받지 못했어요.'};
+const errMsg=e=>ERR[e&&e.code]||((e&&e.msg)||ERR.fail);
+
+/* ---------- audio playback ---------- */
+const au=new Audio();au.preload='auto';
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlock(){try{au.src=SILENT;const p=au.play();if(p)p.catch(()=>{})}catch(e){}}
+const C={paused:false,skip:false,stop:false,end:null};
+function playUrl(url){return new Promise((res,rej)=>{
+  let fin=false;const done=()=>{if(fin)return;fin=true;C.end=null;au.onended=null;au.onerror=null;res()};
+  C.end=done;au.onended=done;au.onerror=done;au.src=url;au.playbackRate=+P.rate||1;try{au.preservesPitch=true}catch(e){}
+  const p=au.play();if(p)p.catch(()=>{if(!fin){fin=true;C.end=null;rej({code:'play'})}});
+})}
+function cut(){try{au.pause()}catch(e){}if(C.end)C.end()}
+async function hold(){while(C.paused&&!C.stop&&!C.skip)await new Promise(r=>setTimeout(r,120))}
+async function wait(ms,bar){const t0=Date.now();let el=0;while(el<ms){if(C.stop||C.skip)return;await hold();await new Promise(r=>setTimeout(r,100));if(!C.paused)el+=100;if(bar)bar.style.width=Math.min(100,el/ms*100)+'%'}if(bar)bar.style.width='100%'}
+let dur=0;au.addEventListener('loadedmetadata',()=>{dur=isFinite(au.duration)?au.duration:0});
+
+/* ---------- render: idle view ---------- */
+let D=today(),vm=voiceMap(D);
+function renderLines(opts={}){
+  const s=sp(D);
+  $('#lines').innerHTML=D.lines.map((l,i)=>`<li class="ln${opts.blind?' blind':''}${opts.cur===i?' cur':''}${opts.role===l.s?' mine':''}" data-i="${i}"><span class="who" style="--c:${COLS[s.indexOf(l.s)%COLS.length]}">${esc(l.s.replace(/^(Ms|Mr|Mrs) /,'').charAt(0))}</span><div><b class="nm">${esc(l.s)}${opts.role===l.s?' · 하준이 차례':''}</b><p class="tx">${hi(l.t,D.ph)}</p></div></li>`).join('');
+}
+function markLine(i,opts){document.querySelectorAll('.ln').forEach(el=>el.classList.toggle('cur',+el.dataset.i===i));const el=document.querySelector(`.ln[data-i="${i}"]`);if(el&&i>=0)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function estimate(d,revs){
+  const ls=x=>Math.max(1.3,x.t.length/14),L=x=>x.lines.reduce((a,l)=>a+ls(l)+0.8,0),S=x=>x.lines.reduce((a,l)=>a+ls(l)*(1+P.gap)+1,0);
+  let s=L(d)*3+S(d)*4+L(d)*2+d.ph.length*12+S(d);s+=revs.reduce((a,r)=>a+L(r)+S(r)+S(r)*0.6,0);return Math.round(s/60*1.25);
+}
+function renderIdle(){
+  D=today();vm=voiceMap(D);const revs=reviews(D);const n=ALL[D.lv-1].indexOf(D)+1;
+  $('#lvname').textContent=`Level ${D.lv} · ${LV[D.lv-1].en} · ${n}번째 대화${done.has(D.id)?' · ★ 끝낸 대화':''}`;
+  $('#title').textContent=D.t;$('#scene').textContent=D.sc;
+  $('#est').textContent=`앱 소리 약 ${estimate(D,revs)}분${revs.length?' · 복습 '+revs.length+'개 포함':''} + 아빠랑 이야기 시간`;
+  const ki=keyInfo();
+  $('#keyLine').innerHTML=ki.k?`성우 목소리 준비됨 (${esc(ki.src)} 키) · 이번 달 이 앱 사용 ${usedNow().toLocaleString()} / ${(+P.cap).toLocaleString()} 글자`:'<span class="warn">일레븐랩스 키가 없어요.</span> 설정 탭에서 한 번만 넣어 주세요.';
+  renderLines();
+  $('#phr').innerHTML=D.ph.map(p=>`<article class="ph"><h4>${esc(p.p)}</h4><p>${esc(p.m)}</p>${p.ex?`<p class="ex">${esc(p.ex)}</p>`:''}${p.ko?`<p class="k">${esc(p.ko)}</p>`:''}</article>`).join('');
+  $('#all').innerHTML=LV.map(l=>`<p class="lvh">Level ${l.n} · ${l.en} · ${l.ko}</p><div class="list">${ALL[l.n-1].map(d=>`<button data-pick="${d.id}" aria-current="${d.id===D.id}">${done.has(d.id)?'<span class="st">★ </span>':''}${esc(d.t)}</button>`).join('')}</div>`).join('');
+  $('#count').textContent='별 '+done.size+'개';
+}
+
+/* ---------- lesson plan ---------- */
+function plan(d,revs){
+  const a=kidRole(d),b=sp(d).find(x=>x!==a);
+  const st=[
+    {t:'귀로만 듣기',s:'글자 없이 두 번 들어요. 무슨 상황인지 느낌만 잡아요.',d,m:'listen',reps:2,blind:true},
+    {t:'보면서 듣기',s:'이번엔 글자를 보면서 들어요.',d,m:'listen',reps:1},
+    {t:'표현 느끼기',s:'표현을 듣고, 대화 속 그 줄을 다시 듣고 따라 해요. 아빠가 뜻을 짧게 이야기해 주세요.',d,m:'phrase'},
+    {t:'쉐도잉 ① 듣고 따라 말하기',s:'한 줄 듣고, 똑같이 따라 말해요.',d,m:'shadow',reps:2},
+    {t:'쉐도잉 ② 겹쳐 말하기',s:'성우랑 동시에 같이 말해요. 소리를 똑같이 흉내 내요.',d,m:'listen',reps:2},
+    {t:'쉐도잉 ③ 글자 없이',s:'글자를 가리고 듣고 따라 말해요.',d,m:'shadow',reps:1,blind:true},
+    {t:`역할 놀이 · 하준이는 ${a}`,s:`${a} 차례가 오면 하준이가 말해요. 막히면 줄을 눌러 들어 봐요.`,d,m:'role',role:a}
+  ];
+  if(b)st.push({t:`역할 바꾸기 · 하준이는 ${b}`,s:`이번엔 ${b}가 돼서 말해요.`,d,m:'role',role:b});
+  for(const r of revs){
+    st.push({t:`복습 · ${r.t}`,s:'예전 대화예요. 듣고 따라 말해요.',d:r,m:'shadow',reps:1});
+    st.push({t:`복습 역할 놀이 · ${r.t}`,s:`하준이는 ${kidRole(r)}!`,d:r,m:'role',role:kidRole(r)});
+  }
+  st.push({t:'마무리',s:'오늘 대화를 한 번 더 들어요. 끝나면 별을 받아요!',d,m:'listen',reps:1,last:true});
+  return st;
+}
+function needed(steps){const set=new Map();for(const s of steps){const m=voiceMap(s.d);for(const l of s.d.lines)set.set(ck(m[l.s],l.t),[l.t,m[l.s]]);if(s.m==='phrase')for(const p of s.d.ph)set.set(ck(m.Narrator,p.p),[p.p,m.Narrator])}return[...set.values()]}
+
+/* ---------- run the lesson ---------- */
+let running=false,t0=0,tick=null,wake=null;
+const setSay=(t,on)=>{$('#sayT').textContent=t;$('#say').classList.toggle('on',!!on);$('#sayBar').style.width='0'};
+async function say(text,voice,i){
+  await hold();if(C.stop||C.skip)return 0;
+  const url=await clip(text,voice);if(i!=null)markLine(i);
+  dur=0;await playUrl(url);return dur||Math.max(1.3,text.length/14);
+}
+async function repeatGap(sec){setSay('따라 말해요!',true);await wait((sec*P.gap/(+P.rate||1)+0.7)*1000,$('#sayBar'));setSay('듣기')}
+async function doStep(s){
+  D=s.d;vm=voiceMap(D);const m=vm;
+  renderLines({blind:s.blind,role:s.role});$('#focus').hidden=true;setSay('듣기');
+  if(s.m==='listen'){for(let r=0;r<s.reps;r++){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];await say(l.t,m[l.s],i);if(C.stop||C.skip)return;await wait(500)}if(r<s.reps-1)await wait(2200)}}
+  if(s.m==='shadow'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];for(let r=0;r<s.reps;r++){const sec=await say(l.t,m[l.s],i);if(C.stop||C.skip)return;await repeatGap(sec)}}}
+  if(s.m==='role'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];if(C.stop||C.skip)return;
+      if(l.s===s.role){markLine(i);const est=Math.max(1.5,l.t.length/13);setSay('하준이 차례!',true);await wait((est*P.gap+1.2)*1000,$('#sayBar'));setSay('듣기')}
+      else{await say(l.t,m[l.s],i);await wait(400)}}}
+  if(s.m==='phrase'){for(const p of D.ph){if(C.stop||C.skip)return;
+      $('#focus').hidden=false;$('#fP').textContent=p.p;$('#fM').textContent=p.m;$('#fK').textContent=p.ko||'';
+      await say(p.p,m.Narrator);await wait(500);const l=lineFor(D,p);
+      if(l){const i=D.lines.indexOf(l);const sec=await say(l.t,m[l.s],i);if(C.stop||C.skip)return;await repeatGap(sec)}
+      setSay('아빠 설명 시간');await wait(4000,$('#sayBar'));setSay('듣기')}
+    $('#focus').hidden=true}
+}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+async function startLesson(){
+  if(running)return;unlock();
+  const d=today(),revs=reviews(d),steps=plan(d,revs);
+  const need=[];for(const [t,v] of needed(steps))if(!(await cached(ck(v,t))))need.push([t,v]);
+  const chars=need.reduce((a,x)=>a+x[0].length,0);
+  const pr=$('#prep');pr.hidden=false;pr.classList.remove('warn');
+  if(need.length){
+    if(!keyInfo().k&&!window.__fakeSynth){pr.textContent=ERR.nokey;pr.classList.add('warn');return}
+    if(usedNow()+chars>P.cap){pr.textContent=ERR.cap+` (필요 ${chars}글자)`;pr.classList.add('warn');return}
+    $('#start').disabled=true;
+    try{let n=0;for(const [t,v] of need){pr.textContent=`성우 목소리 받는 중 ${++n} / ${need.length} (처음 한 번만, ${chars}글자)`;await clip(t,v)}}
+    catch(e){pr.textContent=errMsg(e);pr.classList.add('warn');$('#start').disabled=false;return}
+    $('#start').disabled=false;
+  }
+  pr.hidden=true;running=true;C.stop=false;C.skip=false;C.paused=false;
+  $('#idle').hidden=true;$('#run').hidden=false;$('#notes').hidden=true;
+  try{wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}
+  t0=Date.now();let pausedAt=0,pausedTotal=0;
+  tick=setInterval(()=>{if(C.paused){if(!pausedAt)pausedAt=Date.now();return}if(pausedAt){pausedTotal+=Date.now()-pausedAt;pausedAt=0}$('#clock').textContent=fmt((Date.now()-t0-pausedTotal)/1000)},500);
+  let finished=false;
+  try{
+    for(let k=0;k<steps.length;k++){
+      if(C.stop)break;C.skip=false;const s=steps[k];
+      $('#prog').innerHTML=steps.map((x,j)=>`<i class="${j<k?'d':j===k?'c':''}"></i>`).join('');
+      $('#stepNo').textContent=`${k+1} / ${steps.length}단계`;$('#stepT').textContent=s.t;$('#stepS').textContent=s.s;
+      await doStep(s);if(s.last&&!C.stop&&!C.skip)finished=true;
+    }
+  }catch(e){$('#stepS').textContent=errMsg(e)}
+  clearInterval(tick);try{wake&&wake.release()}catch(e){}cut();running=false;
+  if(finished||(!C.stop)){if(!done.has(d.id)){done.add(d.id);P.done.push(d.id)}if(P.pick===d.id)P.pick=null;save();
+    $('#stepNo').textContent='끝!';$('#stepT').textContent='오늘 수업 끝 ★';$('#stepS').textContent=`별을 하나 받았어요. 시간이 남으면 '내 오디오로 쉐도잉'으로 윔피키드를 이어서 해요.`;setSay('수고했어요!',true);
+    $('#pause').hidden=true;$('#skip').hidden=true;$('#stopRun').textContent='처음 화면으로';
+  }else backToIdle();
+}
+function backToIdle(){C.stop=true;cut();$('#run').hidden=true;$('#idle').hidden=false;$('#notes').hidden=false;$('#pause').hidden=false;$('#skip').hidden=false;$('#stopRun').textContent='그만하기';$('#pause').textContent='⏸ 잠깐 멈춤';renderIdle()}
+
+/* ---------- tap a line to hear it ---------- */
+async function hearLine(i){if(running)return;unlock();const l=D.lines[i];markLine(i);try{const u=await clip(l.t,vm[l.s]);C.stop=false;C.skip=false;await playUrl(u)}catch(e){$('#prep').hidden=false;$('#prep').textContent=errMsg(e)}markLine(-1)}
+
+/* ---------- my audio (Wimpy Kid) shadowing ---------- */
+const W={ctx:null,buf:null,segs:[],i:0,run:false,src:null,name:''};
+const wpos=J('daily-step.wpos');
+function wCtx(){if(!W.ctx){const AC=window.AudioContext||window.webkitAudioContext;try{W.ctx=new AC({sampleRate:22050})}catch(e){W.ctx=new AC()}}return W.ctx}
+function segment(b,minSil){
+  const ch=b.getChannelData(0),sr=b.sampleRate,fl=Math.max(1,Math.round(sr*0.02)),n=Math.floor(ch.length/fl),r=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0;const o=i*fl;for(let j=0;j<fl;j+=2){const v=ch[o+j];s+=v*v}r[i]=Math.sqrt(s/(fl/2))}
+  const so=Float32Array.from(r).sort(),lo=so[Math.floor(n*0.1)]||0,hi2=so[Math.floor(n*0.95)]||0.1,th=lo+(hi2-lo)*0.1;
+  const need=Math.round(minSil/0.02);const raw=[];let st=-1,sil=0;
+  for(let i=0;i<n;i++){if(r[i]>th){if(st<0)st=i;sil=0}else if(st>=0){if(++sil>=need){raw.push([st,i-sil+1]);st=-1;sil=0}}}
+  if(st>=0)raw.push([st,n]);
+  let out=raw.map(([a,z])=>[Math.max(0,a*0.02-0.15),Math.min(b.duration,z*0.02+0.2)]);
+  const m=[];for(const sg of out){const last=m[m.length-1];if(last&&(sg[1]-sg[0]<1.1||last[1]-last[0]<1.1)&&sg[0]-last[1]<1.5)last[1]=sg[1];else m.push(sg.slice())}
+  return m;
+}
+function wRender(){
+  $('#segs').innerHTML=W.segs.map((s,i)=>`<button data-seg="${i}" class="${i===W.i?'cur':''}">${i+1} · ${(s[1]-s[0]).toFixed(1)}초</button>`).join('');
+  const on=W.segs.length>0;['#wGo','#wPrev','#wNext'].forEach(s=>$(s).disabled=!on);
+  const c=$('#segs .cur');if(c)c.scrollIntoView({block:'nearest'});
+}
+function wPlay(i){return new Promise(res=>{const s=W.segs[i];if(!s)return res(0);const src=W.ctx.createBufferSource();src.buffer=W.buf;src.playbackRate.value=+P.rate||1;src.connect(W.ctx.destination);src.onended=()=>res(s[1]-s[0]);W.src=src;src.start(0,s[0],s[1]-s[0])})}
+function wStop(){W.run=false;try{W.src&&W.src.stop()}catch(e){}$('#wGo').textContent='▶ 쉐도잉 시작';$('#wSay').hidden=true}
+async function wGo(){
+  if(W.run){wStop();return}
+  W.run=true;$('#wGo').textContent='■ 멈추기';$('#wSay').hidden=false;try{await W.ctx.resume()}catch(e){}
+  const rep=+$('#wRep').value,mode=$('#wMode').value;
+  while(W.run&&W.i<W.segs.length){
+    wRender();for(let r=0;r<(mode==='shadow'?rep:1)&&W.run;r++){
+      $('#wSayT').textContent='듣기';$('#wSay').classList.remove('on');$('#wBar').style.width='0';
+      const sec=await wPlay(W.i);if(!W.run)break;
+      if(mode==='shadow'){$('#wSayT').textContent='따라 말해요!';$('#wSay').classList.add('on');
+        const ms=(sec*P.gap/(+P.rate||1)+0.6)*1000;let el=0;while(el<ms&&W.run){await new Promise(z=>setTimeout(z,100));el+=100;$('#wBar').style.width=Math.min(100,el/ms*100)+'%'}}
+      else await new Promise(z=>setTimeout(z,250));
+    }
+    if(!W.run)break;W.i++;wpos[W.name]=W.i;try{localStorage.setItem('daily-step.wpos',JSON.stringify(wpos))}catch(e){}
+  }
+  if(W.i>=W.segs.length)W.i=W.segs.length-1;wStop();wRender();
+}
+async function wLoad(file){
+  wStop();$('#wInfo').textContent='파일을 읽는 중… (긴 파일은 시간이 걸려요)';
+  try{const ab=await file.arrayBuffer();const ctx=wCtx();
+    W.buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+    W.name=file.name+'|'+file.size;W.segs=segment(W.buf,+$('#wCut').value);W.i=Math.min(wpos[W.name]||0,W.segs.length-1);
+    $('#wInfo').textContent=`${file.name} · ${fmt(W.buf.duration)} · 문장 ${W.segs.length}개${W.i?` · ${W.i+1}번부터 이어서`:''}`;wRender();
+  }catch(e){$('#wInfo').textContent='이 파일은 열 수 없어요. MP3나 M4A 파일로 해 주세요.'}
+}
+
+/* ---------- settings ---------- */
+async function loadVoices(){
+  const k=keyInfo().k;if(!k)return;
+  try{const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':k}});if(!r.ok)return;const j=await r.json();
+    VOICES=(j.voices||[]).map(v=>({id:v.voice_id,name:v.name,g:((v.labels||{}).gender||'').toLowerCase(),acc:((v.labels||{}).accent||'').toLowerCase(),age:((v.labels||{}).age||'').toLowerCase()}))
+      .sort((a,b)=>(/brit|engl/.test(b.acc))-(/brit|engl/.test(a.acc))||a.name.localeCompare(b.name));
+    renderSet();vm=voiceMap(D);
+  }catch(e){}
+}
+const ROLES=[['vF','엄마 · 여자 어른'],['vM','아빠 · 남자 어른'],['vKidM','남자아이 (Leo)'],['vKidF','여자아이 (Mia)']];
+function vOpts(sel){const list=VOICES.length?VOICES:Object.entries(FALL).map(([n,id])=>({id,name:n,acc:'british'}));if(!list.find(v=>v.id===sel))list.unshift({id:sel,name:'지금 목소리',acc:''});
+  return list.map(v=>`<option value="${esc(v.id)}"${v.id===sel?' selected':''}>${esc(v.name)}${/brit|engl/.test(v.acc)?' · 영국':v.acc?' · '+esc(v.acc):''}${v.age?' · '+esc(v.age.replace('_',' ')):''}</option>`).join('')}
+function renderSet(){
+  const ki=keyInfo();
+  $('#keySrc').innerHTML=ki.k?(ki.src==='이 앱'?'이 앱에 넣은 키를 쓰고 있어요.':`<b>${esc(ki.src)}</b> 앱에 넣어 둔 키를 같이 쓰고 있어요. 따로 안 넣어도 돼요.`):'<span class="warn">이 기기에는 아직 키가 없어요.</span> ElevenLabs → Developers → API keys에서 만든 키를 아래에 붙여 넣어 주세요.';
+  $('#elClear').hidden=!(P.elKey||'').trim();
+  $('#cap').value=P.cap;$('#usedT').textContent=`이번 달 ${usedNow().toLocaleString()}글자 씀`;
+  $('#model').value=P.model;$('#rate').value=String(P.rate);$('#gap').value=String(P.gap);$('#revN').value=String(P.revN);
+  $('#vrows').innerHTML=ROLES.map(([k,lab])=>`<div class="vrow"><span>${lab}</span><select data-v="${k}">${vOpts(P[k])}</select><button class="btn" data-prev="${k}">▶</button></div>`).join('');
+  $('#vNote').textContent=VOICES.length?'':'키를 넣으면 계정에 있는 목소리 목록이 나와요. 지금은 기본 영국 목소리 4개예요.';
+}
+async function credit(){const k=keyInfo().k;const t=$('#creditT');if(!k){t.textContent='키가 없어요.';return}t.textContent='확인 중…';
+  try{const r=await fetch('https://api.elevenlabs.io/v1/user/subscription',{headers:{'xi-api-key':k}});if(!r.ok){t.textContent=r.status===401?'이 키로는 남은 글자를 볼 수 없어요 (권한 없음). 수업은 돼요.':'확인 못 했어요.';return}
+    const j=await r.json();t.textContent=`이번 달 남은 글자 ${(j.character_limit-j.character_count).toLocaleString()} / ${j.character_limit.toLocaleString()}`}catch(e){t.textContent='확인 못 했어요.'}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,li.ln');if(!t)return;
+  if(t.dataset.tab){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));const v=t.dataset.tab;
+    $('#vLesson').hidden=$('#vLesson2').hidden=v!=='lesson';$('#vWimpy').hidden=v!=='wimpy';$('#vSet').hidden=v!=='set';if(v==='set'){renderSet();loadVoices()}if(v!=='wimpy')wStop();return}
+  if(t.dataset.pick){P.pick=t.dataset.pick;save();renderIdle();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(t.matches('li.ln')){hearLine(+t.dataset.i);return}
+  if(t.dataset.seg!=null){wStop();W.i=+t.dataset.seg;wRender();try{W.ctx.resume()}catch(x){}wPlay(W.i);return}
+  if(t.dataset.prev){unlock();const v=P[t.dataset.prev];clip("Hello, Hajun! Shall we practise together today?",v).then(u=>{C.stop=false;return playUrl(u)}).catch(x=>{$('#vNote').textContent=errMsg(x)});return}
+  switch(t.id){
+    case 'start':startLesson();break;
+    case 'pause':C.paused=!C.paused;t.textContent=C.paused?'▶ 계속하기':'⏸ 잠깐 멈춤';try{C.paused?au.pause():au.play().catch(()=>{})}catch(x){}break;
+    case 'skip':C.skip=true;cut();break;
+    case 'stopRun':if(running){C.stop=true;cut()}else backToIdle();break;
+    case 'wGo':wGo();break;
+    case 'wPrev':wStop();W.i=Math.max(0,W.i-1);wRender();break;
+    case 'wNext':wStop();W.i=Math.min(W.segs.length-1,W.i+1);wRender();break;
+    case 'credit':credit();break;
+    case 'elClear':P.elKey='';save();renderSet();renderIdle();break;
+  }
+});
+$('#wf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f){wCtx();try{W.ctx.resume()}catch(x){}wLoad(f)}});
+$('#wCut').addEventListener('change',()=>{if(W.buf){wStop();W.segs=segment(W.buf,+$('#wCut').value);W.i=0;$('#wInfo').textContent=$('#wInfo').textContent.replace(/문장 \d+개.*/,'문장 '+W.segs.length+'개');wRender()}});
+$('#elIn').addEventListener('input',e=>{const m=e.target.value.match(/sk_[0-9A-Za-z]{20,}/);if(!m)return;P.elKey=m[0];save();e.target.value='';renderSet();renderIdle();loadVoices()});
+$('#cap').addEventListener('change',e=>{P.cap=Math.max(0,+e.target.value||0);save();renderSet();renderIdle()});
+['model','rate','gap','revN'].forEach(id=>$('#'+id).addEventListener('change',e=>{P[id]=id==='model'?e.target.value:+e.target.value;save();renderIdle()}));
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-v]');if(s){P[s.dataset.v]=s.value;save();vm=voiceMap(D)}});
+
+$('#date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+renderIdle();
+}
+</script>
+</body>
+</html>
