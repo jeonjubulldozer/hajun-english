@@ -328,10 +328,13 @@ G.forEach(g=>g.list.forEach(d=>d.lv=g.n));
 const ALL=G.map(g=>g.list);
 const byId=id=>ALL.flat().find(d=>d.id===id);
 const done=new Set(P.done);
+const recG=g=>g.list.length&&'FBSD'.includes(g.list[0].id[0]);
+const okG=g=>recG(g)||!!keyInfo().k;
+const shownG=()=>G.filter(okG);
 function today(){
-  if(P.pick&&byId(P.pick))return byId(P.pick);
-  for(let lv=P.lv;lv<=G.length;lv++){const d=ALL[lv-1].find(x=>!done.has(x.id));if(d)return d}
-  return ALL[P.lv-1][0];
+  const pk=P.pick&&byId(P.pick);if(pk&&okG(G[pk.lv-1]))return pk;
+  for(let lv=P.lv;lv<=G.length;lv++){if(!okG(G[lv-1]))continue;const d=ALL[lv-1].find(x=>!done.has(x.id));if(d)return d}
+  const g=okG(G[P.lv-1])?G[P.lv-1]:G[1];return g.list.find(x=>!done.has(x.id))||g.list[0];
 }
 function reviews(d){const ids=P.done.filter(id=>id!==d.id&&/^[FBSD]-/.test(id)).slice(-P.revN).reverse();return ids.map(byId).filter(Boolean)}
 const sp=d=>[...new Set(d.lines.map(x=>x.s))];
@@ -431,7 +434,7 @@ function renderIdle(){
   $('#keyLine').innerHTML=('FBSD'.includes(D.id[0]))?`영국 성우 녹음이 들어 있어서 키 없이도 바로 들을 수 있어요.${ki.k?'':' (새 대화를 만들 때만 키가 필요해요)'}`:ki.k?`성우 목소리 준비됨 (${esc(ki.src)} 키) · 이번 달 이 앱 사용 ${usedNow().toLocaleString()} / ${(+P.cap).toLocaleString()} 글자`:'<span class="warn">일레븐랩스 키가 없어요.</span> 설정 탭에서 한 번만 넣어 주세요.';
   renderLines();
   $('#phr').innerHTML=D.ph.map(p=>`<article class="ph"><h4>${esc(p.p)}</h4><p>${esc(p.m)}</p>${p.ex?`<p class="ex">${esc(p.ex)}</p>`:''}${p.ko?`<p class="k">${esc(p.ko)}</p>`:''}</article>`).join('');
-  $('#all').innerHTML=G.map(l=>`<p class="lvh">Level ${l.n} · ${l.en} · ${l.ko}</p><div class="list">${ALL[l.n-1].map(d=>`<button data-pick="${d.id}" aria-current="${d.id===D.id}">${done.has(d.id)?'<span class="st">★ </span>':''}${esc(d.t)}</button>`).join('')}</div>`).join('');
+  $('#all').innerHTML=shownG().map(l=>`<p class="lvh">Level ${l.n} · ${l.en} · ${l.ko}</p><div class="list">${ALL[l.n-1].map(d=>`<button data-pick="${d.id}" aria-current="${d.id===D.id}">${done.has(d.id)?'<span class="st">★ </span>':''}${esc(d.t)}</button>`).join('')}</div>`).join('');
   $('#count').textContent='별 '+done.size+'개';
 }
 
