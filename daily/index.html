@@ -113,6 +113,7 @@ h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
 <style>
 .sheet{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:6px 18px 18px 6px;box-shadow:0 10px 30px -18px rgba(20,30,60,.45);padding:16px 18px 18px 74px;margin-bottom:8px}
 .sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:2px;background:var(--margin)}
+.cast{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--chip)}.castT{width:100%;font-size:13px;color:var(--soft);font-weight:600}.cc{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--rule);border-radius:99px;padding:5px 12px;font-size:15px}.cc i{width:12px;height:12px;border-radius:50%;flex:none}.cc .ck{font-family:"Noto Sans KR",sans-serif;font-weight:700;color:var(--band)}.cc small{color:var(--soft);font-size:13px;font-family:"Noto Sans KR",sans-serif}
 .lines{list-style:none;margin:0;padding:0}
 .ln{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:8px 8px 8px 0;margin-left:-62px;border-radius:12px;cursor:pointer}
 .ln+.ln{border-top:1px solid var(--rule)}
@@ -137,6 +138,7 @@ mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;pad
 @media(max-width:600px){.sheet{padding:14px 10px 16px 50px}.sheet::before{left:38px}.ln{margin-left:-46px;gap:8px}.who{width:36px;height:36px;font-size:15px;margin-left:4px}}
 </style>
 <section class="wrap" id="vLesson2">
+  <div class="cast kr" id="cast"></div>
   <article class="sheet" id="sheet"><ol class="lines" id="lines"></ol></article>
   <p class="note">줄을 누르면 그 줄만 들려줘요.</p>
   <div class="notes" id="notes">
@@ -394,9 +396,14 @@ let dur=0;au.addEventListener('loadedmetadata',()=>{dur=isFinite(au.duration)?au
 
 /* ---------- render: idle view ---------- */
 let D=today(),vm=voiceMap(D);
+const CAST={"Mem-Mem":["맴맴이","매미 · 우리 주인공"],"Coach Flash":["번쩍이 사범님","장수풍뎅이 · 레슬링"],"Coach Pinch":["집게 사범님","사슴벌레 · 유도"],"Coach Grip":["꽉이 사범님","사마귀 · 주짓수"],"Coach Pop":["팡이 사범님","메뚜기 · 태권도"],"Dot":["동글이","무당벌레 · 유도·주짓수"],"Flutter":["팔랑이","나비 · 태권도·주짓수"],"Bob":["콩콩이","방아깨비 · 레슬링·유도·주짓수"],"Blade":["블레이드","말벌 · 다른 도장 라이벌 (새 친구)"],"Stomp":["스톰프","쇠똥구리 · 8강 상대 (새 친구)"],"Shadow Gang":["그늘패","털보(타란튤라)·마디왕(지네)·밤날개(박쥐)"],"Leo":["레오","7살 · 주인공"],"Rosie":["로지","레오의 아기 여동생"],"Mummy":["엄마",""],"Daddy":["아빠",""],"Mum":["엄마",""],"Dad":["아빠",""],"Grandpa":["할아버지",""],"Grandad":["할아버지",""],"Granny":["할머니",""],"Mia":["미아","레오 친구"],"Mrs Taylor":["테일러 선생님","레오네 담임"],"Coach Dan":["댄 코치님","유도·레슬링"],"Jack":["잭","레오 사촌 형"]};
+function castOf(d){const sp=[...new Set(d.lines.map(x=>x.s))];const txt=d.lines.map(x=>x.t).join(' ');const ment=Object.keys(CAST).filter(k=>!sp.includes(k)&&new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(txt));return{sp:sp.filter(s=>CAST[s]),ment}}
+function castHtml(d,cols){const c=castOf(d);if(!c.sp.length&&!c.ment.length)return'';const sp=[...new Set(d.lines.map(x=>x.s))];
+  const chip=(k,col)=>`<span class="cc"><i style="background:${col}"></i><b>${esc(k)}</b> <span class="ck">${esc(CAST[k][0])}</span>${CAST[k][1]?`<small> · ${esc(CAST[k][1])}</small>`:''}</span>`;
+  return `<div class="castT">등장인물</div>`+c.sp.map(k=>chip(k,cols[sp.indexOf(k)%cols.length])).join('')+(c.ment.length?`<div class="castT" style="margin-top:6px">이야기에 나오는 이름</div>`+c.ment.map(k=>chip(k,'#9aa6bd')).join(''):'')}
 function renderLines(opts={}){
-  const s=sp(D);
-  $('#lines').innerHTML=D.lines.map((l,i)=>`<li class="ln${opts.blind?' blind':''}${opts.cur===i?' cur':''}${opts.role===l.s?' mine':''}" data-i="${i}"><span class="who" style="--c:${COLS[s.indexOf(l.s)%COLS.length]}">${esc(l.s.replace(/^(Ms|Mr|Mrs) /,'').charAt(0))}</span><div><b class="nm">${esc(l.s)}${opts.role===l.s?' · 하준이 차례':''}</b><p class="tx">${hi(l.t,D.ph)}</p></div></li>`).join('');
+  const s=sp(D);{const ch=castHtml(D,COLS);$('#cast').innerHTML=ch;$('#cast').hidden=!ch}
+  $('#lines').innerHTML=D.lines.map((l,i)=>`<li class="ln${opts.blind?' blind':''}${opts.cur===i?' cur':''}${opts.role===l.s?' mine':''}" data-i="${i}"><span class="who" style="--c:${COLS[s.indexOf(l.s)%COLS.length]}">${esc(l.s.replace(/^(Ms|Mr|Mrs) /,'').charAt(0))}</span><div><b class="nm">${esc(l.s)}${CAST[l.s]?' · '+esc(CAST[l.s][0]):''}${opts.role===l.s?' · 하준이 차례':''}</b><p class="tx">${hi(l.t,D.ph)}</p></div></li>`).join('');
 }
 function markLine(i,opts){document.querySelectorAll('.ln').forEach(el=>el.classList.toggle('cur',+el.dataset.i===i));const el=document.querySelector(`.ln[data-i="${i}"]`);if(el&&i>=0)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function estimate(d,revs){
