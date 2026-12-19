@@ -1,5 +1,5 @@
 // Daily Step: 앱으로 설치했을 때 빨리 열리고, 한 번 들은 녹음은 인터넷이 없어도 나오게 해 주는 도우미
-const CACHE = 'daily-step-v2';
+const CACHE = 'daily-step-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

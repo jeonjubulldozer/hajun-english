@@ -84,6 +84,10 @@ h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
 .focus h3{margin:0;font-size:26px}
 .focus p{margin:6px 0 0}
 .focus .k{color:var(--navy);font-weight:500}
+.spd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.spd .lab{font-size:14.5px;color:var(--soft)}
+.spd button{padding:8px 14px;background:var(--paper);border:1.5px solid var(--rule);font-weight:600;font-size:15.5px;white-space:nowrap}
+.spd .spv{min-width:8.5em;text-align:center;font-weight:700;font-size:17px;padding:6px 12px;border-radius:12px;background:var(--paper);font-variant-numeric:tabular-nums}
 </style>
 <main class="wrap" id="vLesson">
   <section class="coach" id="idle">
@@ -95,6 +99,7 @@ h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
       <button class="btn" id="print">🖨 오늘 대화 종이로 뽑기</button>
       <span class="note" id="est"></span>
     </div>
+    <div class="spd kr"><span class="lab">말하기 속도</span><button data-spd="-1" aria-label="더 천천히">🐢 더 천천히</button><span class="spv" aria-live="polite"></span><button data-spd="1" aria-label="더 빠르게">더 빠르게 🐇</button></div>
     <p class="note" id="keyLine"></p>
     <p class="note" id="prep" hidden></p>
   </section>
@@ -105,6 +110,7 @@ h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;font-weight:700}
     <h2 id="stepT"></h2>
     <p class="instr" id="stepS"></p>
     <div class="say" id="say"><b id="sayT">듣기</b><div class="bar2"><i id="sayBar"></i></div></div>
+    <div class="spd kr"><span class="lab">말하기 속도</span><button data-spd="-1" aria-label="더 천천히">🐢 더 천천히</button><span class="spv" aria-live="polite"></span><button data-spd="1" aria-label="더 빠르게">더 빠르게 🐇</button></div>
     <div class="focus" id="focus" hidden><h3 id="fP"></h3><p id="fM"></p><p class="k" id="fK"></p></div>
     <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
       <button class="btn main" id="pause">⏸ 잠깐 멈춤</button>
@@ -225,7 +231,7 @@ select,input[type=text],input[type=password],input[type=number]{min-height:44px;
   </section>
   <section class="card kr">
     <h2>수업 방식</h2>
-    <div class="ctl"><label>말하기 속도 <select id="rate"><option value="1">보통</option><option value="0.85">조금 천천히</option><option value="0.75">천천히</option></select></label></div>
+    <div class="ctl"><label>말하기 속도 <select id="rate"><option value="0.5">0.5배 · 아주아주 천천히</option><option value="0.6">0.6배 · 아주 천천히</option><option value="0.7">0.7배 · 천천히</option><option value="0.8">0.8배 · 조금 천천히</option><option value="0.9">0.9배 · 살짝 천천히</option><option value="1">1배 · 보통</option><option value="1.1">1.1배 · 조금 빠르게</option><option value="1.2">1.2배 · 빠르게</option></select></label></div>
     <div class="ctl"><label>따라 말할 시간 <select id="gap"><option value="1.1">짧게</option><option value="1.4">보통</option><option value="1.9">넉넉히</option></select></label></div>
     <div class="ctl"><label>복습 대화 수 <select id="revN"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select></label></div>
   </section>
@@ -333,6 +339,14 @@ if(!(P.ver>=4)){P.lv=2;P.pick=null;if(P.cap===9000)P.cap=30000;P.ver=4}
 if(P.ver<5){if(P.lv>=5)P.lv++;P.ver=5}
 if(!(P.lv>=1&&P.lv<=7))P.lv=2;
 const save=()=>{try{localStorage.setItem('daily-step.prefs',JSON.stringify(P))}catch(e){}};
+/* ---------- speed: 0.5x ~ 1.2x, 0.1 steps ---------- */
+const SPD=[0.5,0.6,0.7,0.8,0.9,1,1.1,1.2],SPN={0.5:'아주아주 천천히',0.6:'아주 천천히',0.7:'천천히',0.8:'조금 천천히',0.9:'살짝 천천히',1:'보통',1.1:'조금 빠르게',1.2:'빠르게'};
+const snap=r=>SPD.reduce((a,b)=>Math.abs(b-r)<Math.abs(a-r)?b:a,1);
+if(!P.spd2){P.rate=(+P.rate||1)<1?0.6:snap(+P.rate||1);P.spd2=1;save()}else P.rate=snap(+P.rate||1);
+const R=()=>+P.rate||1,SLOW=()=>1/Math.min(1,R());
+function renderSpd(){const r=R(),k=SPD.indexOf(r);document.querySelectorAll('.spv').forEach(el=>el.textContent=`${r}배 · ${SPN[r]}`);
+  document.querySelectorAll('[data-spd]').forEach(b=>b.disabled=(+b.dataset.spd<0?k<=0:k>=SPD.length-1));const sel=document.getElementById('rate');if(sel)sel.value=String(r)}
+function setRate(r){P.rate=snap(r);save();try{if(!au.paused)au.playbackRate=P.rate}catch(e){}try{if(W.src&&W.src.wa)WA.playbackRate=P.rate}catch(e){}renderSpd();if(!running)renderIdle()}
 const FALL={Lily:'pFZP5JQG7iQjIQuC4Bku',Alice:'Xb7hH8MSUJpSbSDYk0k2',George:'JBFqnCBsd6RMkjVDRZzb',Daniel:'onwK4e9ZLuTAKqWW03F9'};
 if(!P.vF)P.vF=FALL.Lily;if(!P.vKidF)P.vKidF=FALL.Alice;if(!P.vM)P.vM=FALL.George;if(!P.vKidM)P.vKidM=FALL.Daniel;
 const FEM=new Set(["Mum","Mia","Ms Green","Grandma","Gran","Anna","Sue","Liz","Kate","Ms Hill","Coach Grip","Dot","Flutter","Mummy","Granny","Rosie","Mrs Taylor"]);
@@ -428,7 +442,7 @@ if(TTS_OK){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voi
 function speakDev(text,who){return new Promise(res=>{
   if(!TTS_OK)return res(0);
   const u=new SpeechSynthesisUtterance(text),v=pickDevVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
-  const f=isF(who||''),kid=isKid(who||'');u.pitch=kid?(f?1.5:1.3):(f?1.12:0.82);u.rate=Math.max(0.6,(+P.rate||1)*0.92);
+  const f=isF(who||''),kid=isKid(who||'');u.pitch=kid?(f?1.5:1.3):(f?1.12:0.82);u.rate=Math.max(0.45,R()*0.92);
   const t0=Date.now();let fin=false,started=false,iv=null;
   const done=()=>{if(fin)return;fin=true;clearInterval(iv);if(C.end===stop)C.end=null;res(Math.max(1.3,(Date.now()-t0)/1000))};
   const stop=()=>{try{speechSynthesis.cancel()}catch(e){}done()};
@@ -450,7 +464,7 @@ function unlock(){try{au.src=SILENT;const p=au.play();if(p)p.catch(()=>{})}catch
 const C={paused:false,skip:false,stop:false,end:null};
 function playUrl(url){return new Promise((res,rej)=>{
   let fin=false;const done=()=>{if(fin)return;fin=true;C.end=null;au.onended=null;au.onerror=null;res()};
-  C.end=done;au.onended=done;au.onerror=done;au.src=url;au.playbackRate=+P.rate||1;try{au.preservesPitch=true}catch(e){}
+  C.end=done;au.onended=done;au.onerror=done;au.src=url;au.playbackRate=R();try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
   const p=au.play();if(p)p.catch(()=>{if(!fin){fin=true;C.end=null;rej({code:'play'})}});
 })}
 function cut(){try{au.pause()}catch(e){}try{TTS_OK&&speechSynthesis.cancel()}catch(e){}if(C.end)C.end()}
@@ -472,7 +486,7 @@ function renderLines(opts={}){
 }
 function markLine(i,opts){document.querySelectorAll('.ln').forEach(el=>el.classList.toggle('cur',+el.dataset.i===i));const el=document.querySelector(`.ln[data-i="${i}"]`);if(el&&i>=0)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function estimate(d,revs){
-  const ls=x=>Math.max(1.3,x.t.length/14),L=x=>x.lines.reduce((a,l)=>a+ls(l)+0.8,0),S=x=>x.lines.reduce((a,l)=>a+ls(l)*(1+P.gap)+1,0);
+  const ls=x=>Math.max(1.3,x.t.length/14)/R(),L=x=>x.lines.reduce((a,l)=>a+ls(l)+0.8,0),S=x=>x.lines.reduce((a,l)=>a+ls(l)*(1+P.gap)+1,0);
   let s=L(d)*3+S(d)*4+L(d)*2+d.ph.length*12+S(d);s+=revs.reduce((a,r)=>a+L(r)+S(r)+S(r)*0.6,0);return Math.round(s/60*1.25);
 }
 function renderIdle(){
@@ -520,16 +534,16 @@ async function say(text,voice,i,who){
   if(!url)return await speakDev(text,who);
   dur=0;await playUrl(url);return dur||Math.max(1.3,text.length/14);
 }
-async function repeatGap(sec){setSay('따라 말해요!',true);await wait((sec*P.gap/(+P.rate||1)+0.7)*1000,$('#sayBar'));setSay('듣기')}
+async function repeatGap(sec){setSay('따라 말해요!',true);await wait((sec*P.gap/R()+0.7)*1000,$('#sayBar'));setSay('듣기')}
 async function doStep(s){
   D=s.d;vm=voiceMap(D);const m=vm;
   renderLines({blind:s.blind,role:s.role});$('#focus').hidden=true;setSay('듣기');
-  if(s.m==='listen'){for(let r=0;r<s.reps;r++){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];await say(l.t,m[l.s],i,l.s);if(C.stop||C.skip)return;await wait(500)}if(r<s.reps-1)await wait(2200)}}
+  if(s.m==='listen'){for(let r=0;r<s.reps;r++){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];await say(l.t,m[l.s],i,l.s);if(C.stop||C.skip)return;await wait(500*SLOW())}if(r<s.reps-1)await wait(2200)}}
   if(s.m==='shadow'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];for(let r=0;r<s.reps;r++){const sec=await say(l.t,m[l.s],i,l.s);if(C.stop||C.skip)return;await repeatGap(sec)}}}
   if(s.m==='role'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];if(C.stop||C.skip)return;
-      if(l.s===s.role){markLine(i);const est=Math.max(1.5,l.t.length/13);setSay('하준이 차례!',true);await wait((est*P.gap+1.2)*1000,$('#sayBar'));setSay('듣기')}
-      else{await say(l.t,m[l.s],i,l.s);await wait(400)}}}
-  if(s.m==='readfirst'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];if(C.stop||C.skip)return;markLine(i);const est=Math.max(1.5,l.t.length/13);setSay('하준이가 먼저 읽어요',true);await wait((est*P.gap+1.2)*1000,$('#sayBar'));setSay('듣기');await say(l.t,m[l.s],i,l.s);if(C.stop||C.skip)return;await wait(600)}}
+      if(l.s===s.role){markLine(i);const est=Math.max(1.5,l.t.length/13);setSay('하준이 차례!',true);await wait((est*P.gap*SLOW()+1.2)*1000,$('#sayBar'));setSay('듣기')}
+      else{await say(l.t,m[l.s],i,l.s);await wait(400*SLOW())}}}
+  if(s.m==='readfirst'){for(let i=0;i<D.lines.length;i++){const l=D.lines[i];if(C.stop||C.skip)return;markLine(i);const est=Math.max(1.5,l.t.length/13);setSay('하준이가 먼저 읽어요',true);await wait((est*P.gap*SLOW()+1.2)*1000,$('#sayBar'));setSay('듣기');await say(l.t,m[l.s],i,l.s);if(C.stop||C.skip)return;await wait(600*SLOW())}}
   if(s.m==='phrase'){for(const p of D.ph){if(C.stop||C.skip)return;
       $('#focus').hidden=false;$('#fP').textContent=p.p;$('#fM').textContent=p.m;$('#fK').textContent='';
       await say(p.p,m.Narrator,null,'Narrator');await wait(500);const l=lineFor(D,p);
@@ -586,7 +600,8 @@ function backToIdle(){C.stop=true;cut();$('#run').hidden=true;$('#idle').hidden=
 async function hearLine(i){if(running)return;unlock();const l=D.lines[i];markLine(i);try{const u=await voiceUrl(D,l.t,vm[l.s]);C.stop=false;C.skip=false;if(u)await playUrl(u);else await speakDev(l.t,l.s)}catch(e){$('#prep').hidden=false;$('#prep').textContent=errMsg(e)}markLine(-1)}
 
 /* ---------- my audio (Wimpy Kid) shadowing ---------- */
-const W={ctx:null,buf:null,segs:[],i:0,run:false,src:null,name:''};
+const W={ctx:null,buf:null,segs:[],i:0,run:false,src:null,name:'',url:'',tm:null};
+const WA=new Audio();WA.preload='auto';try{WA.preservesPitch=true;WA.webkitPreservesPitch=true}catch(e){}
 const wpos=J('daily-step.wpos');
 function wCtx(){if(!W.ctx){const AC=window.AudioContext||window.webkitAudioContext;try{W.ctx=new AC({sampleRate:22050})}catch(e){W.ctx=new AC()}}return W.ctx}
 function segment(b,minSil){
@@ -605,7 +620,17 @@ function wRender(){
   const on=W.segs.length>0;['#wGo','#wPrev','#wNext'].forEach(s=>$(s).disabled=!on);
   const c=$('#segs .cur');if(c)c.scrollIntoView({block:'nearest'});
 }
-function wPlay(i){return new Promise(res=>{const s=W.segs[i];if(!s)return res(0);const src=W.ctx.createBufferSource();src.buffer=W.buf;src.playbackRate.value=+P.rate||1;src.connect(W.ctx.destination);src.onended=()=>res(s[1]-s[0]);W.src=src;src.start(0,s[0],s[1]-s[0])})}
+function wPlayBuf(i,res){const s=W.segs[i];const src=W.ctx.createBufferSource();src.buffer=W.buf;src.playbackRate.value=1;src.connect(W.ctx.destination);src.onended=()=>res(s[1]-s[0]);W.src=src;src.start(0,s[0],s[1]-s[0])}
+function wPlay(i){return new Promise(async res=>{const s=W.segs[i];if(!s)return res(0);
+  if(R()===1||!W.url)return wPlayBuf(i,res);
+  // 느리게·빠르게 할 때는 목소리 높낮이가 그대로인 오디오 재생으로
+  try{if(WA.src!==W.url){WA.src=W.url;await new Promise((ok,no)=>{WA.onloadedmetadata=ok;WA.onerror=no})}
+    try{WA.preservesPitch=true;WA.webkitPreservesPitch=true}catch(e){}
+    WA.currentTime=s[0];WA.playbackRate=R();await WA.play();
+    let fin=false;const done=()=>{if(fin)return;fin=true;clearInterval(W.tm);try{WA.pause()}catch(e){}if(W.src&&W.src.wa)W.src=null;res(s[1]-s[0])};
+    W.src={wa:1,stop:done};W.tm=setInterval(()=>{if(WA.currentTime>=s[1]||WA.ended)done()},40);
+  }catch(e){wPlayBuf(i,res)}
+})}
 function wStop(){W.run=false;try{W.src&&W.src.stop()}catch(e){}$('#wGo').textContent='▶ 쉐도잉 시작';$('#wSay').hidden=true}
 async function wGo(){
   if(W.run){wStop();return}
@@ -616,7 +641,7 @@ async function wGo(){
       $('#wSayT').textContent='듣기';$('#wSay').classList.remove('on');$('#wBar').style.width='0';
       const sec=await wPlay(W.i);if(!W.run)break;
       if(mode==='shadow'){$('#wSayT').textContent='따라 말해요!';$('#wSay').classList.add('on');
-        const ms=(sec*P.gap/(+P.rate||1)+0.6)*1000;let el=0;while(el<ms&&W.run){await new Promise(z=>setTimeout(z,100));el+=100;$('#wBar').style.width=Math.min(100,el/ms*100)+'%'}}
+        const ms=(sec*P.gap/R()+0.6)*1000;let el=0;while(el<ms&&W.run){await new Promise(z=>setTimeout(z,100));el+=100;$('#wBar').style.width=Math.min(100,el/ms*100)+'%'}}
       else await new Promise(z=>setTimeout(z,250));
     }
     if(!W.run)break;W.i++;wpos[W.name]=W.i;try{localStorage.setItem('daily-step.wpos',JSON.stringify(wpos))}catch(e){}
@@ -627,7 +652,7 @@ async function wLoad(file){
   wStop();$('#wInfo').textContent='파일을 읽는 중… (긴 파일은 시간이 걸려요)';
   try{const ab=await file.arrayBuffer();const ctx=wCtx();
     W.buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
-    W.name=file.name+'|'+file.size;W.segs=segment(W.buf,+$('#wCut').value);W.i=Math.min(wpos[W.name]||0,W.segs.length-1);
+    W.name=file.name+'|'+file.size;try{if(W.url)URL.revokeObjectURL(W.url)}catch(e){}W.url=URL.createObjectURL(file);W.segs=segment(W.buf,+$('#wCut').value);W.i=Math.min(wpos[W.name]||0,W.segs.length-1);
     $('#wInfo').textContent=`${file.name} · ${fmt(W.buf.duration)} · 문장 ${W.segs.length}개${W.i?` · ${W.i+1}번부터 이어서`:''}`;wRender();
   }catch(e){$('#wInfo').textContent='이 파일은 열 수 없어요. MP3나 M4A 파일로 해 주세요.'}
 }
@@ -649,7 +674,7 @@ function renderSet(){
   $('#keySrc').innerHTML=ki.k?(ki.src==='이 앱'?'이 앱에 넣은 키를 쓰고 있어요.':`<b>${esc(ki.src)}</b> 앱에 넣어 둔 키를 같이 쓰고 있어요. 따로 안 넣어도 돼요.`):'<span class="warn">이 기기에는 아직 키가 없어요.</span> ElevenLabs → Developers → API keys에서 만든 키를 아래에 붙여 넣어 주세요.';
   $('#elClear').hidden=!(P.elKey||'').trim();
   $('#cap').value=P.cap;$('#usedT').textContent=`이번 달 ${usedNow().toLocaleString()}글자 씀`;
-  $('#model').value=P.model;$('#rate').value=String(P.rate);$('#gap').value=String(P.gap);$('#revN').value=String(P.revN);
+  $('#model').value=P.model;renderSpd();$('#gap').value=String(P.gap);$('#revN').value=String(P.revN);
   $('#vrows').innerHTML=ROLES.map(([k,lab])=>`<div class="vrow"><span>${lab}</span><select data-v="${k}">${vOpts(P[k])}</select><button class="btn" data-prev="${k}">▶</button></div>`).join('');
   $('#vNote').textContent=VOICES.length?'':'키를 넣으면 계정에 있는 목소리 목록이 나와요. 지금은 기본 영국 목소리 4개예요.';
 }
@@ -659,7 +684,9 @@ async function credit(){const k=keyInfo().k;const t=$('#creditT');if(!k){t.textC
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+  if(!window.__waU&&!W.url){window.__waU=1;try{WA.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const pp=WA.play();if(pp)pp.catch(()=>{})}catch(x){}}
   const t=e.target.closest('button,li.ln');if(!t)return;
+  if(t.dataset.spd){const k=SPD.indexOf(R())+(+t.dataset.spd);if(k>=0&&k<SPD.length)setRate(SPD[k]);return}
   if(t.dataset.tab){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===t));const v=t.dataset.tab;
     $('#vLesson').hidden=$('#vLesson2').hidden=v!=='lesson';$('#vWimpy').hidden=v!=='wimpy';$('#vSet').hidden=v!=='set';if(v==='set'){renderSet();loadVoices()}if(v!=='wimpy')wStop();return}
   if(t.dataset.pick){P.pick=t.dataset.pick;save();renderIdle();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -683,12 +710,13 @@ $('#wf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]
 $('#wCut').addEventListener('change',()=>{if(W.buf){wStop();W.segs=segment(W.buf,+$('#wCut').value);W.i=0;$('#wInfo').textContent=$('#wInfo').textContent.replace(/문장 \d+개.*/,'문장 '+W.segs.length+'개');wRender()}});
 $('#elIn').addEventListener('input',e=>{const m=e.target.value.match(/sk_[0-9A-Za-z]{20,}/);if(!m)return;P.elKey=m[0];save();e.target.value='';renderSet();renderIdle();loadVoices()});
 $('#cap').addEventListener('change',e=>{P.cap=Math.max(0,+e.target.value||0);save();renderSet();renderIdle()});
-['model','rate','gap','revN'].forEach(id=>$('#'+id).addEventListener('change',e=>{P[id]=id==='model'?e.target.value:+e.target.value;save();renderIdle()}));
+['model','gap','revN'].forEach(id=>$('#'+id).addEventListener('change',e=>{P[id]=id==='model'?e.target.value:+e.target.value;save();renderIdle()}));
+$('#rate').addEventListener('change',e=>setRate(+e.target.value));
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-v]');if(s){P[s.dataset.v]=s.value;save();vm=voiceMap(D)}});
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 $('#date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-renderIdle();
+renderIdle();renderSpd();
 }
 </script>
 </body>
