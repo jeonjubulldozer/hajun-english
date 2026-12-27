@@ -141,7 +141,7 @@ details[open].settings > summary::after, details[open].logs > summary::after { c
   <section class="banner keycard" id="keyWarn" hidden aria-label="처음 한 번 연결하기">
     <b id="kcTitle">처음 한 번만 연결하면 돼요</b>
     <a class="kbtn" id="kcGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">1. 구글에서 키 복사하기</a>
-    <p>JJ 불도저 계정으로 들어가서 <b>Hajun</b>이라고 적힌 줄의 복사 그림(⧉)을 누르고 여기로 돌아오세요.</p>
+    <p>맨 위 칸에서 네모 두 개가 겹친 그림을 누르면 복사돼요. 그리고 여기로 돌아오세요.</p>
     <button class="kbtn" id="kcPaste" type="button">2. 복사한 키 넣기</button>
     <p id="kcMsg" role="status"></p>
   </section>
@@ -353,7 +353,7 @@ async function connect() {
     if (!C.live) return false;
     const r = await wsOpen(setupMsg(v)); if (!C.live) { r.ws && r.ws.close(); return false; }
     if (r.ws) { C.v = { ...v, text: (st.way || {})[v.model] || v.text }; Object.assign(st, { okModel: v.model, okExtras: v.extras, okVoice: v.voice }); save(); adopt(r.ws); return true; }
-    err = r.err; if (fatal(err)) break;
+    if (!err || fatal(r.err)) err = r.err; if (fatal(r.err) === "key") { err = r.err; break; }
   }
   C.err = err; return false;
 }
@@ -631,7 +631,7 @@ async function checkKey() {
 $("kcPaste").addEventListener("click", async () => {
   const m = $("kcMsg"); let t = "";
   try { t = await navigator.clipboard.readText(); } catch { m.textContent = "아래 칸을 꾹 눌러 붙여넣기를 하고 확인을 눌러 주세요."; $("settings").open = true; $("key").focus(); $("key").scrollIntoView({ block: "center" }); return; }
-  const v = pickKey(t); if (!v) { m.textContent = "아직 키가 복사되지 않았어요. 1번을 눌러 구글 화면에서 복사 그림(⧉)을 눌러 주세요."; return; }
+  const v = pickKey(t); if (!v) { m.textContent = "아직 키가 복사되지 않았어요. 1번을 눌러 구글 화면에서 네모 두 개가 겹친 그림을 눌러 주세요."; return; }
   m.textContent = "확인하는 중"; const bad = await useKey(v); m.textContent = bad; if (!bad) { home(); toast("됐어요. 이제 선생님을 눌러 전화를 거세요.", 5000); }
 });
 $("keyBtn").addEventListener("click", checkKey);
