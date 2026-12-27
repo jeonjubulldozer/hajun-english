@@ -43,6 +43,10 @@ h2 { font-family: var(--f-display); font-weight: 700; font-size: 21px; line-heig
 .help { margin: 0; font-size: 13.5px; color: var(--muted); }
 .banner { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; }
 
+.keycard { display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; padding: 16px; }
+.keycard > b { font-size: 17px; } .keycard p { margin: 0; } .keycard p:empty { display: none; }
+.kbtn { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 17px; padding: 14px; text-align: center; text-decoration: none; }
+
 /* 전화번호부 */
 .contacts { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .contact { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 68px minmax(0, 1fr) 54px; gap: 14px; align-items: center; padding: 14px 2px; border-bottom: 1px solid var(--line); }
@@ -134,7 +138,13 @@ details[open].settings > summary::after, details[open].logs > summary::after { c
     <h1>하준이 전화영어</h1>
     <p class="lede">전화를 걸면 선생님이 받아요. 하준이가 생각하느라 멈춰도 끊지 않고 기다려요.</p>
   </header>
-  <div class="banner" id="keyWarn" hidden>처음 한 번만 아래 <b>설정</b>에 Gemini 키를 넣어 주세요. 그래야 선생님이 전화를 받아요.</div>
+  <section class="banner keycard" id="keyWarn" hidden aria-label="처음 한 번 연결하기">
+    <b id="kcTitle">처음 한 번만 연결하면 돼요</b>
+    <a class="kbtn" id="kcGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">1. 구글에서 키 복사하기</a>
+    <p>JJ 불도저 계정으로 들어가서 <b>Hajun</b>이라고 적힌 줄의 복사 그림(⧉)을 누르고 여기로 돌아오세요.</p>
+    <button class="kbtn" id="kcPaste" type="button">2. 복사한 키 넣기</button>
+    <p id="kcMsg" role="status"></p>
+  </section>
   <div class="banner" id="chromeWarn" hidden>마이크를 쓰려면 이 주소를 크롬이나 사파리에서 열어 주세요.</div>
   <div class="contacts" id="contacts"></div>
   <div class="field"><span class="fl" id="lenL">통화 시간</span><div class="seg" id="len" role="group" aria-labelledby="lenL"></div></div>
@@ -517,10 +527,10 @@ function tick() {
   let lv = .84; if (C.s === "lily" && Out.an) { Out.an.getByteTimeDomainData(Out.buf); let s = 0; for (const b of Out.buf) s += ((b - 128) / 128) ** 2; lv += Math.min(.2, Math.sqrt(s / 512) * 1.4); } else if (C.s === "hear" || C.s === "pause" || C.s === "wait") lv += Math.min(.2, (C.lv || 0) * 3);
   $("ringbox").style.setProperty("--lv", lv.toFixed(3)); requestAnimationFrame(tick);
 }
-function why(e) { const f = fatal(e || ""); return f === "key" ? "Gemini 키가 맞지 않아요. 설정에서 키를 다시 넣어 주세요." : f === "limit" ? "구글 사용 한도에 걸렸어요. 조금 뒤에 다시 걸어 주세요." : f === "bill" ? "Gemini 충전 금액이 떨어졌어요. 구글 AI 스튜디오에서 충전해 주세요." : "전화가 연결되지 않았어요. 이 글을 그대로 Claude에게 보내 주세요: " + (e || "연결 끊김"); }
+function why(e) { const f = fatal(e || ""); if (f === "key") { st.badKey = true; save(); } return f === "key" ? "넣어 둔 키가 안 돼요. 전화를 끊으면 키를 다시 넣는 버튼이 나와요." : f === "limit" ? "구글 사용 한도에 걸렸어요. 조금 뒤에 다시 걸어 주세요." : f === "bill" ? "Gemini 충전 금액이 떨어졌어요. 구글 AI 스튜디오에서 충전해 주세요." : "전화가 연결되지 않았어요. 이 글을 그대로 Claude에게 보내 주세요: " + (e || "연결 끊김"); }
 function fail(msg) { ringTone(false); $("cerr").textContent = msg; $("cerr").hidden = false; stopPlay(); set("off"); $("status").textContent = "통화가 끊겼어요"; clearTimeout(C.wd); C.ws = null; Mic.close(); }
 async function dial(t) {
-  if (!gkey()) { $("settings").open = true; $("key").focus(); toast("먼저 Gemini 키를 넣어 주세요."); return; }
+  if (!gkey()) { $("keyWarn").scrollIntoView({ block: "center" }); toast("위에 있는 1번, 2번을 먼저 눌러 주세요."); return; }
   Object.assign(C, { live: true, t, ws: null, handle: null, v: null, recap: "", linking: false, drops: 0, goAway: false, usage: null, usd: 0, err: "",
     n: 0, pr: [], pre: [], q: [], utt: null, cur: "", how: "", note: "", lv: 0, voiced: 0, lastV: 0, sentAt: 0, waitAt: 0, idle: 0, lilyAt: 0, lilyOn: false, lilyText: "", lastT: "", srvDone: true, endId: 0, forced: false,
     greet: true, gN: 0, gHot: 0, ghost: 0, commits: 0, turns: 0, speak: 0, stops: [], barge: 0, resume: 0, clean: 0, log: [], startAt: 0, over: false, bye: false });
@@ -590,7 +600,9 @@ function seg(id, opts, key) {
   const box = $(id); box.innerHTML = ""; opts.forEach(([v, label]) => { const b = mk("button", "", label); b.type = "button"; b.setAttribute("aria-pressed", String(st[key] === v)); b.onclick = () => { st[key] = v; if (key === "pat") st.extra = 0; if (key === "yield" || key === "out") st.leak = 0; save(); home(); }; box.append(b); });
 }
 function home() {
-  $("keyWarn").hidden = !!gkey(); $("chromeWarn").hidden = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const has = !!gkey(); $("keyWarn").hidden = has && !st.badKey; $("kcTitle").textContent = st.badKey ? "넣어 둔 키가 안 돼요. 새로 복사해서 넣어 주세요" : "처음 한 번만 연결하면 돼요";
+  if (has && !st.badKey && !$("keyNote").classList.contains("ok")) $("keyNote").textContent = "이 기기에 저장된 키를 쓰고 있어요. 바꿀 때만 새로 넣으세요.";
+  $("chromeWarn").hidden = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   const c = $("contacts"); c.innerHTML = "";
   for (const [id, t] of Object.entries(TEACHERS)) { const b = mk("button", "contact"); b.type = "button"; b.setAttribute("aria-label", t.name + "에게 전화 걸기"); const f = mk("span", "face"); f.innerHTML = FACE[id]; const m = mk("span"); m.append(mk("span", "nm", t.name), mk("span", "ds", t.ko + " · " + t.ds)); const d = mk("span", "dial"); d.innerHTML = PHONE; b.append(f, m, d); b.onclick = () => dial(id); c.append(b); }
   seg("len", [[5, "5분"], [10, "10분"], [20, "20분"], [30, "30분"]], "len");
@@ -602,14 +614,26 @@ function home() {
   $("extraNote").textContent = st.extra ? `지금은 ${(st.extra / 1000).toFixed(1)}초를 더해서 ${((st.pat + st.extra) / 1000).toFixed(1)}초예요.` : "";
   $("topic").value = st.topic;
 }
-async function checkKey() {
-  const v = $("key").value.trim(), n = $("keyNote"); if (!v) { n.className = "help"; n.textContent = gkey() ? "이 기기에 저장된 키를 쓰고 있어요." : "키를 붙여 넣고 확인을 눌러 주세요."; return; }
-  n.className = "help"; n.textContent = "확인하는 중";
-  try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": v } });
-    if (!r.ok) { n.className = "help no"; n.textContent = "이 키는 안 돼요. 다시 복사해서 붙여 넣어 주세요."; return; }
-    updShared(s => { s.key_gemini = v; }); $("key").value = ""; n.className = "help ok"; n.textContent = "됐어요. 이제 전화를 걸 수 있어요."; home();
-  } catch { n.className = "help no"; n.textContent = "인터넷 연결을 확인해 주세요."; }
+// 복사한 글에서 키만 골라낸다 (앞뒤에 딴 글자가 섞여도 되게)
+function pickKey(t) { t = String(t || "").trim(); const m = t.match(/AIza[0-9A-Za-z_\-]{30,}/) || t.match(/AQ\.[0-9A-Za-z_.\-]{20,}/); return m ? m[0] : /^[\w.\-]{30,300}$/.test(t) ? t : ""; }
+async function useKey(v) {   // 구글에 물어보고 되는 키만 저장한다
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": v } });
+    if (!r.ok) return r.status === 429 ? "구글이 잠깐 바빠요. 조금 뒤에 다시 눌러 주세요." : "이 키는 안 돼요. 구글 화면에서 다시 복사해 주세요.";
+  } catch { return "인터넷 연결을 확인해 주세요."; }
+  updShared(s => { s.key_gemini = v; }); st.badKey = false; save(); return "";
 }
+async function checkKey() {
+  const n = $("keyNote"), v = pickKey($("key").value); n.className = "help";
+  if (!v) { n.textContent = $("key").value.trim() ? "키가 아닌 것 같아요. 구글 화면에서 다시 복사해 주세요." : gkey() ? "이 기기에 저장된 키를 쓰고 있어요." : "키를 붙여 넣고 확인을 눌러 주세요."; return; }
+  n.textContent = "확인하는 중"; const bad = await useKey(v); n.className = "help " + (bad ? "no" : "ok"); n.textContent = bad || "됐어요. 이제 전화를 걸 수 있어요."; if (!bad) { $("key").value = ""; home(); }
+}
+$("kcPaste").addEventListener("click", async () => {
+  const m = $("kcMsg"); let t = "";
+  try { t = await navigator.clipboard.readText(); } catch { m.textContent = "아래 칸을 꾹 눌러 붙여넣기를 하고 확인을 눌러 주세요."; $("settings").open = true; $("key").focus(); $("key").scrollIntoView({ block: "center" }); return; }
+  const v = pickKey(t); if (!v) { m.textContent = "아직 키가 복사되지 않았어요. 1번을 눌러 구글 화면에서 복사 그림(⧉)을 눌러 주세요."; return; }
+  m.textContent = "확인하는 중"; const bad = await useKey(v); m.textContent = bad; if (!bad) { home(); toast("됐어요. 이제 선생님을 눌러 전화를 거세요.", 5000); }
+});
 $("keyBtn").addEventListener("click", checkKey);
 $("topic").addEventListener("change", () => { st.topic = $("topic").value; save(); });
 home();
