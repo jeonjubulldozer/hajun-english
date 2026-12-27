@@ -5,3 +5,9 @@
 - dojo 작업은 `dojo/GPT_가이드.md`를 끝까지 읽고 따른다.
 
 - 하준이의 무술 경험과 이야기 취향은 `dojo/하준_수련기록.md`를 읽는다. 새로 제작하거나 크게 개편하는 화는 기본 300초 이상이며, 기술 나열보다 이어지는 실제 대련을 우선한다.
+
+# call/ (전화영어, 2026-12-27)
+
+- 하준이 말을 중간에 끊지 않는 것이 이 앱의 목적이다. 말 끝은 구글이 아니라 앱이 정한다: 말소리 감지는 `call/vad.js`(Silero VAD 이식, 가중치 `vad.bin`), 차례 규칙은 `call/index.html`의 "차례 지키기" 부분.
+- 기본 3초를 기다리고, 하준이가 더 말하려던 것으로 보이면 0.5초씩 늘린다. 빠르게 대답하게 만들려고 이 시간을 줄이지 않는다.
+- Gemini Live는 `automaticActivityDetection.disabled`로 쓰고 `activityStart`/`activityEnd`를 앱이 보낸다. 모델은 `gemini-live-1` → `gemini-4-live` → `gemini-3.8-live` 순서로 시도한다.

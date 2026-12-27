@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1016" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="전화영어">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>하준이 전화영어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 영어 도장·밤의 쉼표와 같은 식구. 통화 화면만 밤하늘색 한 장: 가운데 고리가 "아직 기다리고 있어"를 보여 준다. */
+:root {
+  --paper: #f6f1e6; --card: #fffbf3; --ink: #1d2130; --muted: #646874; --line: #e3dac8;
+  --accent: #a95d12; --good: #2b7149; --bad: #a8402c; --warn-bg: #fbefd9; --warn-line: #e1b878; --warn-fg: #5d3a0c;
+  --call: #14233a; --call-ink: #f4efe4; --call-muted: #a9b5c6; --call-line: rgba(244, 239, 228, .2); --lamp: #f0b65f; --mint: #7fd6a4;
+  --f-display: 'Gowun Batang', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --f-body: 'IBM Plex Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --f-read: 'Andika', 'IBM Plex Sans KR', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0d1016; --card: #151a23; --ink: #ece6da; --muted: #9aa1ac; --line: #262d39; --accent: #e2b074; --good: #8fd1a6; --bad: #f09a86; --warn-bg: #221a10; --warn-line: #6b4f2a; --warn-fg: #f1dab8; --call: #0f1b2e; color-scheme: dark; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.6; -webkit-tap-highlight-color: transparent; word-break: keep-all; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; border-radius: 10px; }
+a { color: var(--accent); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 32px; line-height: 1.25; margin: 0; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1.35; margin: 0; }
+.page { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 44px) max(18px, env(safe-area-inset-left, 0px)); }
+.lede { margin: 6px 0 0; color: var(--muted); }
+.help { margin: 0; font-size: 13.5px; color: var(--muted); }
+.banner { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; }
+
+/* 전화번호부 */
+.contacts { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.contact { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 68px minmax(0, 1fr) 54px; gap: 14px; align-items: center; padding: 14px 2px; border-bottom: 1px solid var(--line); }
+.contact:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; border-radius: 12px; }
+.contact .face { width: 68px; height: 68px; border-radius: 50%; overflow: hidden; background: var(--call); }
+.contact .nm { display: block; font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1.3; }
+.contact .ds { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.dial { width: 54px; height: 54px; border-radius: 50%; background: #1f8a55; color: #fff; display: grid; place-items: center; }
+.contact:active .dial { transform: scale(.94); }
+.dial svg { width: 25px; height: 25px; }
+.face svg, .face img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field > label, .fl { font-size: 13.5px; color: var(--muted); }
+select, input.text { width: 100%; appearance: none; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: transparent; padding: 11px 4px; border-left: 1px solid var(--line); }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 600; }
+details.settings { border-top: 1px solid var(--line); padding-top: 4px; }
+details.settings > summary, details.logs > summary { cursor: pointer; list-style: none; padding: 12px 2px; font-family: var(--f-display); font-size: 19px; font-weight: 700; }
+details > summary::-webkit-details-marker { display: none; }
+details.settings > summary::after, details.logs > summary::after { content: " ＋"; color: var(--muted); font-family: var(--f-body); font-size: 16px; }
+details[open].settings > summary::after, details[open].logs > summary::after { content: " －"; }
+.form { display: flex; flex-direction: column; gap: 18px; padding: 4px 2px 10px; }
+.keyrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.plain { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 11px 16px; white-space: nowrap; }
+.ok { color: var(--good); } .no { color: var(--bad); }
+
+/* 통화 */
+#call { position: fixed; inset: 0; z-index: 20; background: var(--call); color: var(--call-ink); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(18px, env(safe-area-inset-left, 0px)); }
+.chead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.chead .who { font-family: var(--f-display); font-weight: 700; font-size: 22px; }
+.chead .clock { font-variant-numeric: tabular-nums; color: var(--call-muted); font-size: 16px; }
+.mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+.ringbox { position: relative; width: clamp(150px, 30vh, 250px); aspect-ratio: 1; flex: none; }
+.ringbox .halo { position: absolute; inset: -13%; border-radius: 50%; background: rgba(240, 182, 95, .2); transform: scale(var(--lv, .85)); transition: transform .09s linear; }
+.ringbox[data-s="hear"] .halo, .ringbox[data-s="wait"] .halo, .ringbox[data-s="pause"] .halo { background: rgba(127, 214, 164, .2); }
+.ringbox .face { position: absolute; inset: 9%; border-radius: 50%; overflow: hidden; background: #223552; }
+.ringbox svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 5; }
+.ring .bg { stroke: var(--call-line); }
+.ring .fg { stroke: var(--mint); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+.ringbox[data-s="lily"] .fg, .ringbox[data-s="ring"] .fg, .ringbox[data-s="think"] .fg { stroke: var(--lamp); }
+.ringbox[data-s="ring"] .fg, .ringbox[data-s="think"] .fg, .ringbox[data-s="link"] .fg { stroke-dasharray: 22 78; animation: spin 1.5s linear infinite; transform-origin: 50% 50%; }
+.ringbox[data-s="hold"] .fg, .ringbox[data-s="off"] .fg { stroke: transparent; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ringbox .halo { transition: none; } .ringbox .fg { animation-duration: 4s !important; } }
+.status { font-weight: 600; font-size: clamp(18px, 2.6vh, 23px); text-align: center; min-height: 1.5em; margin-top: 14px; }
+.caps { width: 100%; max-width: 760px; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; text-align: center; font-family: var(--f-read); }
+.cap-t { font-size: clamp(20px, 3vh, 31px); line-height: 1.4; }
+.cap-h { font-size: clamp(17px, 2.4vh, 24px); line-height: 1.4; color: var(--mint); }
+.cap-t:empty, .cap-h:empty { display: none; }
+.pad { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 520px; margin: 0 auto; }
+.small3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.small3 button { border: 1px solid var(--call-line); background: transparent; border-radius: 14px; padding: 12px 4px; font-size: 15px; }
+.small3 button:disabled { opacity: .38; }
+.main2 { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 12px; }
+#act { border: 0; border-radius: 42px; min-height: 84px; font-size: 21px; font-weight: 600; background: rgba(244, 239, 228, .13); color: var(--call-ink); }
+#act.go { background: var(--mint); color: #0c2417; }
+#act:disabled { opacity: .5; }
+#hang { border: 0; border-radius: 50%; width: 84px; height: 84px; background: #d2493a; color: #fff; display: grid; place-items: center; }
+#hang svg { width: 36px; height: 36px; }
+.cerr { max-width: 520px; margin: 0 auto; background: var(--warn-bg); color: var(--warn-fg); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+@media (orientation: landscape) and (max-height: 620px) {
+  #call { grid-template-columns: minmax(0, 1fr) minmax(280px, 40%); grid-template-rows: auto minmax(0, 1fr); column-gap: 24px; }
+  .chead { grid-column: 1 / -1; } .ringbox { width: clamp(110px, 34vh, 170px); } .pad { align-self: end; }
+}
+
+/* 정리 */
+.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.nums div { padding: 14px 4px; text-align: center; border-left: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.nums div:first-child { border-left: 0; }
+.nums b { display: block; font-family: var(--f-display); font-size: 25px; color: var(--ink); line-height: 1.3; }
+.phr { display: flex; flex-direction: column; }
+.phr div { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.phr b { display: block; font-family: var(--f-read); font-weight: 400; font-size: 20px; line-height: 1.4; }
+.phr span { color: var(--muted); font-size: 14.5px; }
+.talklog p { margin: 0 0 10px; font-family: var(--f-read); font-size: 17px; line-height: 1.45; }
+.talklog p.h { color: var(--good); }
+.bigok { border: 0; border-radius: 14px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 17px; padding: 15px; }
+.toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 58px); transform: translateX(-50%); z-index: 70; background: #fffbf3; color: #1d2130; padding: 10px 16px; border-radius: 12px; font-size: 15px; max-width: 90vw; box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
+</style>
+</head>
+<body>
+
+<main class="page" id="home">
+  <header>
+    <h1>하준이 전화영어</h1>
+    <p class="lede">전화를 걸면 선생님이 받아요. 하준이가 생각하느라 멈춰도 끊지 않고 기다려요.</p>
+  </header>
+  <div class="banner" id="keyWarn" hidden>처음 한 번만 아래 <b>설정</b>에 Gemini 키를 넣어 주세요. 그래야 선생님이 전화를 받아요.</div>
+  <div class="banner" id="chromeWarn" hidden>마이크를 쓰려면 이 주소를 크롬이나 사파리에서 열어 주세요.</div>
+  <div class="contacts" id="contacts"></div>
+  <div class="field"><span class="fl" id="lenL">통화 시간</span><div class="seg" id="len" role="group" aria-labelledby="lenL"></div></div>
+  <div class="field"><label for="topic">오늘 얘기할 거리 (안 적어도 돼요)</label><input class="text" id="topic" type="text" autocomplete="off" placeholder="예: 오늘 레슬링에서 배운 것, 큐브, 주말에 간 곳"></div>
+
+  <details class="settings" id="settings">
+    <summary>설정</summary>
+    <div class="form">
+      <div class="field"><label for="key">Gemini API 키</label>
+        <div class="keyrow"><input class="text" id="key" type="password" autocomplete="off" placeholder="붙여 넣기"><button class="plain" id="keyBtn" type="button">확인</button></div>
+        <p class="help" id="keyNote">다른 하준이 앱에 넣은 키가 이 기기에 있으면 자동으로 찾아 써요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 복사하러 가기</a></p></div>
+      <div class="field"><span class="fl" id="patL">하준이가 말을 멈추면 기다리는 시간</span><div class="seg" id="pat" role="group" aria-labelledby="patL"></div>
+        <p class="help">하준이가 더 말하려던 걸로 보이면 앱이 알아서 0.5초씩 더 기다려요. <span id="extraNote"></span></p></div>
+      <div class="field"><span class="fl" id="yieldL">선생님이 말할 때 하준이가 말하면</span><div class="seg" id="yield" role="group" aria-labelledby="yieldL"></div></div>
+      <div class="field"><span class="fl" id="paceL">선생님 말 빠르기</span><div class="seg" id="pace" role="group" aria-labelledby="paceL"></div></div>
+      <div class="field"><span class="fl" id="capL">통화 중 영어 글자</span><div class="seg" id="cap" role="group" aria-labelledby="capL"></div></div>
+      <div class="field"><span class="fl" id="outL">소리 나는 곳</span><div class="seg" id="out" role="group" aria-labelledby="outL"></div></div>
+    </div>
+  </details>
+</main>
+
+<section id="call" hidden aria-label="통화">
+  <div class="chead"><span class="who" id="who"></span><span class="clock" id="clock">0:00</span></div>
+  <div class="mid">
+    <div class="ringbox" id="ringbox" data-s="off"><div class="halo"></div><div class="face" id="face"></div>
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="95"/><circle class="fg" id="fg" cx="100" cy="100" r="95" pathLength="100"/></svg></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="caps" id="caps"><div class="cap-t" id="capT" lang="en"></div><div class="cap-h" id="capH" lang="en"></div></div>
+    <div class="cerr" id="cerr" hidden></div>
+  </div>
+  <div class="pad">
+    <div class="small3"><button id="bAgain" type="button">천천히 다시</button><button id="bHelp" type="button">도와주세요</button><button id="bHold" type="button">잠깐 멈춤</button></div>
+    <div class="main2"><button id="act" type="button" disabled>전화 거는 중</button>
+      <button id="hang" type="button" aria-label="전화 끊기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path transform="rotate(135 12 12)" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.4 0 .8-.2 1l-2.300 2.200z"/></svg></button></div>
+  </div>
+</section>
+
+<main class="page" id="done" hidden>
+  <header><h1 id="doneTitle">통화 끝</h1><p class="lede" id="doneSub"></p></header>
+  <div class="nums"><div><b id="nMin"></b>통화</div><div><b id="nTalk"></b>하준이가 말한 시간</div><div><b id="nTurn"></b>하준이 차례</div></div>
+  <section class="field"><h2>기다려 준 기록</h2><p style="margin:0" id="waitLine"></p></section>
+  <section class="field" id="noteBox"><h2>아빠에게</h2><p style="margin:0" id="note"></p></section>
+  <section id="phrBox" hidden><h2>오늘 건진 문장</h2><div class="phr" id="phr"></div></section>
+  <details class="logs" id="logBox"><summary>통화 내용</summary><div class="talklog" id="log"></div></details>
+  <p class="help" id="cost"></p>
+  <button class="bigok" id="doneOk" type="button">확인</button>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="vad.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+function load(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch { return {}; } }
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+// 하준이 영어 앱들이 같이 쓰는 칸: 키, Lily가 기억하는 것, 말한 시간 기록
+const shared = () => load("dojo-live");
+function updShared(fn) { const c = shared(); fn(c); store("dojo-live", c); }
+const st = Object.assign({ len: 10, pat: 3000, extra: 0, yield: 1, pace: "slow", cap: 1, out: "here", leak: 0, topic: "" }, load("hajun-call"));
+const save = () => store("hajun-call", st);
+function gkey() {
+  const s = shared(); if (s.key_gemini) return String(s.key_gemini).trim();
+  for (const k of ["swim.prefs", "insect-dojo.prefs"]) { const o = load(k); if (o.gkey) return String(o.gkey).trim(); }
+  try { for (let i = 0; i < localStorage.length; i++) { const m = (localStorage.getItem(localStorage.key(i)) || "").match(/AIza[0-9A-Za-z_\-]{30,}/); if (m) return m[0]; } } catch {}
+  return "";
+}
+function toast(m, ms = 3600) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+
+// ============ 선생님 ============
+const PHONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800c1.400 2.800 3.800 5.100 6.600 6.600l2.200-2.200c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.600 21 3 13.400 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.200.2 2.400.6 3.600.1.4 0 .8-.2 1l-2.300 2.200z"/></svg>';
+const FACE = {
+  lily: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#2f5a5d"/><path d="M24 78V46c0-17 11-28 26-28s26 11 26 28v32z" fill="#6b3a22"/><path d="M20 104c2-19 14-27 30-27s28 8 30 27z" fill="#f0b65f"/><path d="M42 66h16v14c0 5-16 5-16 0z" fill="#e8b48f"/><ellipse cx="50" cy="51" rx="18" ry="21" fill="#f4c7a4"/><path d="M31 49c-1-17 8-25 19-25s20 8 19 25c-5-3-10-8-12-14-6 7-16 11-26 14z" fill="#6b3a22"/><circle cx="43" cy="52" r="2.300" fill="#2a1a12"/><circle cx="57" cy="52" r="2.300" fill="#2a1a12"/><path d="M42 61c4 5 12 5 16 0" fill="none" stroke="#a6472f" stroke-width="2.600" stroke-linecap="round"/></svg>',
+  ben: '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#7d4a34"/><path d="M18 104c2-20 15-28 32-28s30 8 32 28z" fill="#24415f"/><path d="M42 64h16v15c0 5-16 5-16 0z" fill="#d79f79"/><ellipse cx="50" cy="49" rx="18" ry="22" fill="#eab996"/><path d="M31 45c-3-17 7-26 20-26 12 0 20 8 18 24-3-6-7-9-11-10-8 3-19 2-23 4-2 2-3 5-4 8z" fill="#c9843f"/><circle cx="43" cy="49" r="6" fill="none" stroke="#2a1a12" stroke-width="1.800"/><circle cx="57" cy="49" r="6" fill="none" stroke="#2a1a12" stroke-width="1.800"/><path d="M49 49h2" stroke="#2a1a12" stroke-width="1.800"/><circle cx="43" cy="49" r="2" fill="#2a1a12"/><circle cx="57" cy="49" r="2" fill="#2a1a12"/><path d="M43 61c4 4 10 4 14 0" fill="none" stroke="#8f4630" stroke-width="2.600" stroke-linecap="round"/></svg>',
+  flash: '<img src="flash.png" alt="">'
+};
+const TEACHERS = {
+  lily: { name: "Miss Lily", ko: "미국 선생님", ds: "다정하고 잘 웃어요", voice: "Sulafat", ring: [440, 480],
+    who: `You are Miss Lily, a warm, playful American woman who teaches English over the phone. You laugh easily and you are truly curious about Hajun's life. American words (mom, awesome, vacation, cookie). American accent.` },
+  ben: { name: "Mr. Ben", ko: "영국 선생님", ds: "엉뚱한 농담을 잘해요", voice: "Achird", ring: [400, 450],
+    who: `You are Mr. Ben, a friendly British man from Bristol who teaches English over the phone. Gentle, a little silly, with dry kid-friendly humour. British words (mum, brilliant, lovely, holiday, biscuit, reckon). Natural southern British accent.` },
+  flash: { name: "Coach Flash", ko: "번쩍이 관장님", ds: "곤충 무술 도장의 장수풍뎅이", voice: "Fenrir", ring: [440, 480],
+    who: `You are Coach Flash (번쩍이), the rhinoceros beetle who coaches wrestling in Hajun's favourite cartoon, "Bug Dojo", which his dad made. You are phoning from the dojo. Big-hearted, energetic, proud of hard practice, never boastful. Your world: Coach Pinch (stag beetle, judo), Coach Grip (praying mantis, jiu-jitsu), Coach Pop (grasshopper, taekwondo), Mem-Mem (the cicada hero who learns all the arts), Little Horn (your son), Strum (the grasshopper with a guitar who skips practice), Rocky the ant, Dot the ladybug. Sometimes a small funny thing happens at the dojo while you talk. Do not invent big story events; ask Hajun what he thinks should happen. American accent.` }
+};
+const CONNECT = /(?:^|\s)(and|but|because|cause|so|then|or|if|when|while|that|which|who|the|a|an|my|his|her|our|their|your|to|of|in|on|at|for|with|from|like|is|was|are|were|am|i|he|she|we|they|it|um+|uh+|er+|hmm+|very|really|also|maybe)[\s.,…-]*$/i;
+
+function memBlock() {
+  const s = shared(), list = (s.memory || []).slice(-40);
+  const ses = (s.sessions || []).slice(-4).map(x => `${x.date}: ${x.theme}` + (x.practiced ? ` (practised: ${x.practiced})` : ""));
+  return (list.length ? `\n\nTHINGS YOU KNOW ABOUT HAJUN (use one or two naturally, never recite):\n- ` + list.join("\n- ") : "") + (ses.length ? `\nRECENT TALKS:\n- ` + ses.join("\n- ") : "");
+}
+function systemText() {
+  const t = TEACHERS[C.t];
+  let s = `${t.who}
+
+You are on a REAL PHONE CALL with Hajun, an 8-year-old Korean boy. He went to an English kindergarten, so he understands natural, native English well. Do not use baby talk and do not simplify: use rich everyday expressions about things in a kid's life. What is hard for him is building his own longer sentences, and he needs time to think.
+
+THE MOST IMPORTANT RULE: NEVER TAKE HIS TURN.
+- Hajun often stops in the middle of a sentence to think. If what you heard sounds unfinished ("I went to the...", "because...", "and then um..."), do NOT answer it, do NOT finish it for him, do NOT ask something new. Say only a soft "Mm-hmm?" or "Take your time." and stop.
+- If he goes on after a pause, treat all the pieces as one story and answer the whole story.
+- If he starts talking while you are talking, let him. Never go back to finish your old sentence. Never mention that he was slow or that he interrupted.
+- He should talk more than you do.
+
+HOW YOU TALK: 1 to 3 short sentences, then at most ONE question. About 25 words. ${st.pace === "slow" ? "Calm, unhurried, clearly spoken: a little slower than normal conversation, with natural pauses." : "Natural native speed."} Contractions, real reactions, warmth. Sound like a person on the phone, not a quiz. Never list, never lecture, never read out symbols.
+REACT TO WHAT HE ACTUALLY SAID: pick up his exact detail, the feeling or the funny part. Then one open question (why, how, what happened next, what would you do) that needs a real sentence.
+WHEN HIS ENGLISH HAS A MISTAKE: say the correct sentence back naturally inside your reaction ("Oh, you threw him with a hip throw? No way!"). Never say "wrong", never explain grammar.
+WHEN HE GIVES ONE WORD: be interested and ask for the story behind it, or offer the start of a sentence for him to finish.
+WHEN HE IS STUCK or speaks Korean: say in simple English what you think he means and invite him to say it. English only from you.
+VARIETY: this call lasts about ${st.len} minutes. Stay on one topic long enough to go deep. When it runs dry, change the game: would-you-rather, twenty questions, teach me a move step by step, or a story you two build one sentence each.
+HIS WORLD: judo and wrestling, insects, Rubik's cubes, space, buildings, his baby sister Haena, his dad who trains with him.
+Kind, honest, safe for a child. If he says something sad or worrying, be gentle and suggest telling Mom or Dad. Never ask for addresses, phone numbers or school names.
+Text in [square brackets] comes from the app, not from Hajun. Follow it and never mention it.
+Today is ${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}.`;
+  if (st.topic.trim()) s += `\n\nTOPIC HIS DAD SUGGESTED FOR TODAY: ${st.topic.trim()}. Bring it up early in a natural way.`;
+  s += memBlock();
+  if (C.recap) s += `\n\nTHE LINE DROPPED FOR A MOMENT. You were in the middle of this call; carry on naturally, do not greet him again:\n${C.recap}`;
+  return s;
+}
+
+// ============ 소리: 마이크 → 16kHz 512샘플(32ms) 조각 ============
+const WORKLET = `class Cap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const c=i[0]&&i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice(0));this.n=0}}return true}}registerProcessor("cap",Cap);`;
+const Mic = {
+  ctx: null, stream: null, node: null, pos: 0, carry: new Float32Array(0), out: new Float32Array(512), on: 0, frame: null,
+  async open() {
+    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)(); await this.ctx.resume().catch(() => {});
+    const src = this.ctx.createMediaStreamSource(this.stream), sink = this.ctx.createGain(); sink.gain.value = 0; sink.connect(this.ctx.destination);
+    try { await this.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }))); this.node = new AudioWorkletNode(this.ctx, "cap"); this.node.port.onmessage = (e) => this.feed(e.data); }
+    catch { this.node = this.ctx.createScriptProcessor(2048, 1, 1); this.node.onaudioprocess = (e) => this.feed(e.inputBuffer.getChannelData(0).slice(0)); }
+    src.connect(this.node); this.node.connect(sink);
+    const tr = this.stream.getAudioTracks()[0]; if (tr) tr.onended = () => { if (C.live) { hold(); toast("마이크가 꺼졌어요. 전화를 끊고 다시 걸어 주세요.", 6000); } };
+  },
+  feed(f) {
+    if (!this.ctx) return; const r = this.ctx.sampleRate / 16000;
+    const x = new Float32Array(this.carry.length + f.length); x.set(this.carry); x.set(f, this.carry.length);
+    let p = this.pos;
+    while (p + r <= x.length) { const a = Math.floor(p), b = Math.max(a + 1, Math.floor(p + r)); let s = 0; for (let k = a; k < b; k++) s += x[k]; this.out[this.on++] = s / (b - a); p += r; if (this.on === 512) { this.on = 0; const o = this.out; this.out = new Float32Array(512); this.frame && this.frame(o); } }
+    const cut = Math.floor(p); this.carry = x.slice(cut); this.pos = p - cut;
+  },
+  close() { try { if (this.node) { if (this.node.port) this.node.port.onmessage = null; else this.node.onaudioprocess = null; this.node.disconnect(); } } catch {} try { this.stream && this.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); } catch {} try { this.ctx && this.ctx.close(); } catch {} this.ctx = this.stream = this.node = null; this.carry = new Float32Array(0); this.pos = this.on = 0; }
+};
+const Out = { ctx: null, gain: null, an: null, buf: null, end: 0, srcs: new Set() };
+function outInit() {
+  if (!Out.ctx) { try { Out.ctx = new AudioContext({ sampleRate: 24000 }); } catch { Out.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    Out.gain = Out.ctx.createGain(); Out.an = Out.ctx.createAnalyser(); Out.an.fftSize = 512; Out.buf = new Uint8Array(512); Out.gain.connect(Out.an); Out.an.connect(Out.ctx.destination); }
+  Out.ctx.resume().catch(() => {});
+}
+function playPcm(b64, rate) {
+  const bin = atob(b64), n = bin.length >> 1; if (n < 3) return;
+  const buf = Out.ctx.createBuffer(1, n, rate || 24000), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; ch[i] = v / 32768; }
+  if (Out.ctx.state !== "running") Out.ctx.resume().catch(() => {});
+  const s = Out.ctx.createBufferSource(); s.buffer = buf; s.connect(Out.gain);
+  const now = Out.ctx.currentTime, t = Out.end > now ? Out.end : now + 0.06; s.start(t); Out.end = t + buf.duration; Out.srcs.add(s); s.onended = () => Out.srcs.delete(s);
+}
+function stopPlay() {   // 뚝 끊지 않고 0.12초에 걸쳐 작아지며 멈춘다
+  if (!Out.ctx) return; const g = Out.gain, now = Out.ctx.currentTime, old = [...Out.srcs]; Out.srcs.clear(); Out.end = 0;
+  if (!old.length) return;
+  g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(1, now); g.gain.linearRampToValueAtTime(0, now + 0.12);
+  old.forEach(s => { try { s.stop(now + 0.13); } catch {} }); g.gain.setValueAtTime(1, now + 0.14);
+}
+const playing = () => !!Out.ctx && Out.end > Out.ctx.currentTime + 0.02;
+let ringT = null;
+function ringTone(on) {
+  clearInterval(ringT); ringT = null; if (!on || !Out.ctx) return;
+  const beep = () => { const c = Out.ctx, t = c.currentTime + 0.02; for (const f of TEACHERS[C.t].ring) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.03); g.gain.setValueAtTime(0.06, t + 1.1); g.gain.linearRampToValueAtTime(0, t + 1.18); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.2); } };
+  beep(); ringT = setInterval(beep, 2600);
+}
+
+// ============ 구글 실시간 음성 (Gemini Live) ============
+const LIVE = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=";
+// 말 끝은 구글이 아니라 이 앱이 정한다(automaticActivityDetection 끔). 그래서 중간에 끊기지 않는다.
+const VARIANTS = [
+  { model: "gemini-live-1", voice: 1, extras: 1, text: "content" }, { model: "gemini-4-live", voice: 1, extras: 1, text: "content" },
+  { model: "gemini-live-1", voice: 0, extras: 0, text: "content" }, { model: "gemini-4-live", voice: 0, extras: 0, text: "content" },
+  { model: "gemini-3.8-live", voice: 1, extras: 1, text: "realtime" }, { model: "gemini-3.8-live", voice: 1, extras: 0, text: "realtime" }
+];
+const FPS = 1000 / 32, F = (ms) => Math.round(ms / 32);
+const C = { live: false, t: "lily", s: "off", ws: null };   // 지금 통화
+let vad = null;
+function setupMsg(v) {
+  const s = { model: "models/" + v.model, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: systemText() }] },
+    realtimeInputConfig: { automaticActivityDetection: { disabled: true } }, inputAudioTranscription: {}, outputAudioTranscription: {} };
+  if (v.voice) s.generationConfig.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: TEACHERS[C.t].voice } } };
+  if (v.extras) { s.contextWindowCompression = { triggerTokens: 24000, slidingWindow: { targetTokens: 10000 } }; s.sessionResumption = C.handle ? { handle: C.handle } : {}; }
+  return { setup: s };
+}
+const parse = (d) => { try { return JSON.parse(typeof d === "string" ? d : new TextDecoder().decode(d)); } catch { return null; } };
+function wsOpen(msg) {
+  return new Promise((res) => {
+    let ws, ok = false; try { ws = new WebSocket(LIVE + encodeURIComponent(gkey())); } catch (e) { return res({ err: String(e) }); }
+    ws.binaryType = "arraybuffer";
+    const t = setTimeout(() => { if (!ok) { ok = true; try { ws.close(); } catch {} res({ err: "연결 시간 초과" }); } }, 12000);
+    ws.onopen = () => ws.send(JSON.stringify(msg));
+    ws.onmessage = (e) => { const m = parse(e.data); if (m && m.setupComplete && !ok) { ok = true; clearTimeout(t); ws.onmessage = (x) => { if (ws !== C.ws) return; const mm = parse(x.data); if (mm) onServer(mm); }; res({ ws }); } };
+    ws.onclose = (e) => { if (!ok) { ok = true; clearTimeout(t); res({ err: e.reason || "code " + e.code }); } };
+    ws.onerror = () => {};
+  });
+}
+function fatal(m) { return /API key not valid|API_KEY_INVALID|invalid api key|API key expired|leaked/i.test(m) ? "key" : /quota|RESOURCE_EXHAUSTED|rate limit|exceeded/i.test(m) ? "limit" : /billing|prepay|credit/i.test(m) ? "bill" : null; }
+async function connect() {
+  const first = VARIANTS.findIndex(v => v.model === st.okModel && !!v.extras === !!st.okExtras && !!v.voice === !!st.okVoice);
+  const order = first > 0 ? [VARIANTS[first], ...VARIANTS.filter((_, i) => i !== first)] : VARIANTS; let err = "";
+  for (const v of order) {
+    if (!C.live) return false;
+    const r = await wsOpen(setupMsg(v)); if (!C.live) { r.ws && r.ws.close(); return false; }
+    if (r.ws) { C.v = { ...v, text: (st.way || {})[v.model] || v.text }; Object.assign(st, { okModel: v.model, okExtras: v.extras, okVoice: v.voice }); save(); adopt(r.ws); return true; }
+    err = r.err; if (fatal(err)) break;
+  }
+  C.err = err; return false;
+}
+function adopt(ws) { C.ws = ws; ws.onclose = (e) => { if (ws === C.ws) { C.ws = null; dropped(e); } }; }
+const up = () => !!C.ws && C.ws.readyState === 1;
+function send(o) { if (up()) C.ws.send(JSON.stringify(o)); }
+function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function sendPcm(i16) { send({ realtimeInput: { audio: { data: b64(new Uint8Array(i16.buffer, i16.byteOffset, i16.byteLength)), mimeType: "audio/pcm;rate=16000" } } }); }
+function sendNote(text, how) {   // 앱이 선생님에게 살짝 건네는 쪽지
+  C.note = text; C.utt = null; const way = how || C.v.text;
+  if (way === "content") send({ clientContent: { turns: [{ role: "user", parts: [{ text }] }], turnComplete: true } });
+  else { send({ realtimeInput: { activityStart: {} } }); send({ realtimeInput: { text } }); send({ realtimeInput: { activityEnd: {} } }); }
+  set("think"); C.commits++; const at = C.commits;
+  clearTimeout(C.wd); C.wd = setTimeout(() => {
+    if (C.s !== "think" || C.commits !== at) return;
+    if (!how) { C.v = { ...C.v, text: way === "content" ? "realtime" : "content" }; sendNote(text, C.v.text); }
+    else { set("wait"); toast("먼저 \"Hello?\" 하고 말해 봐!", 5000); }
+  }, 6000);
+}
+async function dropped() {   // 통화가 끊겨도 하준이가 하던 말은 버리지 않고 다시 이어 붙인다
+  if (!C.live || C.linking) return; if (C.s === "hold") return;
+  C.linking = true; C.drops = (C.drops || 0) + 1;
+  if (C.drops > 8) { C.linking = false; return fail("인터넷이 자꾸 끊겨요. 와이파이를 확인하고 다시 걸어 주세요."); }
+  C.recap = C.log.slice(-14).map(x => (x.w === "h" ? "Hajun: " : "You: ") + x.t).join("\n");
+  let r = null;
+  for (let i = 0; i < 4 && C.live; i++) {
+    r = await wsOpen(setupMsg(C.v)); if (r.ws) break;
+    C.handle = null; if (fatal(r.err)) break; await sleep(700 * (i + 1));
+  }
+  C.linking = false; if (!C.live) { r && r.ws && r.ws.close(); return; }
+  if (!r || !r.ws) return fail(why(r ? r.err : ""));
+  adopt(r.ws);
+  if ((C.s === "hear" || C.s === "pause" || C.s === "think") && C.utt) { C.q = []; send({ realtimeInput: { activityStart: {} } }); for (const f of C.utt) sendPcm(f); if (C.s === "think") send({ realtimeInput: { activityEnd: {} } }); }
+  else if (C.s === "think" && C.note) sendNote(C.note);
+}
+
+// ============ 차례 지키기 ============
+// ring → lily(선생님 말) → wait(하준이 차례) → hear(말하는 중) ⇄ pause(생각하는 중, 고리가 줄어듦) → think(보냄) → lily …
+const patience = () => Math.min(8000, st.pat + st.extra + (CONNECT.test(C.cur) ? 2000 : 0));
+const hot = (n, p) => { let k = 0; for (let i = Math.max(0, C.pr.length - n); i < C.pr.length; i++) if (C.pr[i] > p) k++; return k; };
+function toI16(f) { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 32768 : v * 32767; } return o; }
+let floorLv = 0;
+function voiceProb(f, lv) {
+  if (vad) return vad.run(f);
+  floorLv = !floorLv ? lv : lv < floorLv ? floorLv * .9 + lv * .1 : floorLv * .998 + lv * .002;   // 감지기를 못 받았을 때만 쓰는 옛 방식
+  return lv > Math.max(.015, floorLv * 2.500) ? .9 : .05;
+}
+function onFrame(f) {
+  if (!C.live) return;
+  let e = 0; for (let i = 0; i < 512; i++) e += f[i] * f[i]; C.lv = Math.sqrt(e / 512);
+  const p = voiceProb(f, C.lv), i16 = toI16(f);
+  C.n++; C.pr.push(p); if (C.pr.length > 40) C.pr.shift(); C.pre.push(i16); if (C.pre.length > 34) C.pre.shift();   // 말 시작 앞 1초를 늘 들고 있어서 첫 소리가 안 잘린다
+  const s = C.s;
+  if (s === "lily") {
+    if (C.greet || !playing()) { if (playing()) { C.gN++; if (p > .6) C.gHot++; } return; }
+    if (mayYield() && hot(18, .8) >= 13) { const early = C.n - C.lilyAt < F(1500); begin("barge", early); }
+    return;
+  }
+  if (s === "wait") {
+    C.idle++;
+    if (st.out === "tv" && C.n - C.waitAt < F(1200)) return;
+    if (hot(12, .5) >= 6) return begin("start");
+    if (C.idle === F(16000)) return sendNote("[Hajun is quiet. He may be thinking. In one short, warm sentence, make your last question easier or give him two things to choose from. Do not say he is quiet.]");
+    if (C.idle === F(50000)) return sendNote("[Hajun is still quiet. Say one warm sentence and tell him to say hello whenever he is ready. No question.]");
+    if (C.idle === F(240000)) return end("조용해서 전화를 끊었어요");
+    return;
+  }
+  if (s === "think") { if (C.tapped && C.n - C.sentAt < F(1200)) { C.pr = []; return; } if (C.n - C.sentAt < F(8000) && hot(12, .5) >= 6) begin("resume", true); return; }
+  if (s !== "hear" && s !== "pause") return;
+  C.utt.push(i16); if (C.utt.length > F(120000)) C.utt.shift(); queue(i16);
+  if (p > .4) { C.voiced++; }
+  if (s === "hear") { if (p > .4) C.lastV = C.n; else if (C.n - C.lastV >= F(450)) set("pause"); }
+  else {
+    const q = (C.n - C.lastV) * 32, need = C.forced && !C.voiced ? 15000 : patience();
+    $("fg").style.strokeDashoffset = String(Math.min(100, q / need * 100));
+    if (hot(5, .5) >= 3) { C.stops.push(q); C.lastV = C.n; set("hear"); }
+    else if (q >= need) commit();
+  }
+}
+const mayYield = () => st.yield && !st.leak && st.out !== "tv";
+function queue(i16) { C.q.push(i16); if (C.q.length >= 3) flush(); }
+function flush() { if (!C.q.length) return; const n = C.q.reduce((a, x) => a + x.length, 0), all = new Int16Array(n); let o = 0; for (const x of C.q) { all.set(x, o); o += x.length; } C.q = []; sendPcm(all); }
+function begin(how, more) {   // 하준이가 말하기 시작
+  clearTimeout(C.wd);
+  if (how === "barge" || how === "resume" || how === "tap") { stopPlay(); C.lilyOn = false; C.srvDone = true; }
+  if (how === "barge") C.barge++; if (how === "resume") C.resume++;
+  if (more) { st.extra = Math.min(3000, st.extra + 500); C.clean = 0; save(); }   // 더 말하려던 거였다 → 다음부터 0.5초 더
+  if (how === "barge" && C.lilyText.trim()) { say("t", C.lilyText.trim() + " …"); C.lastT = C.lilyText.trim(); C.lilyText = ""; }
+  const keep = how === "tap" ? 16 : how === "barge" ? 26 : 32;
+  C.utt = C.pre.slice(-keep); C.q = []; C.cur = ""; C.how = how; C.forced = how === "tap"; C.voiced = how === "tap" ? 0 : 6; C.lastV = C.n; C.turnAt = C.n; C.note = "";
+  send({ realtimeInput: { activityStart: {} } }); for (const x of C.utt) queue(x);
+  $("capH").textContent = ""; set("hear");
+}
+function commit(tapped) {   // 충분히 기다렸다(또는 "다 말했어"를 눌렀다) → 선생님 차례
+  C.pr = []; C.tapped = !!tapped; flush(); send({ realtimeInput: { activityEnd: {} } }); C.commits++; C.turns++; C.speak += C.voiced; C.sentAt = C.n; C.srvDone = false;
+  if (++C.clean >= 12 && st.extra > 0) { st.extra -= 250; C.clean = 0; save(); }
+  set("think"); const at = C.commits; clearTimeout(C.wd);
+  C.wd = setTimeout(() => { if (C.s === "think" && C.commits === at) { if (C.cur.trim()) say("h", C.cur.trim()); C.cur = ""; set("wait"); toast("잘 안 들렸어요. 한 번 더 말해 줄래?"); } }, 9000);
+}
+function onServer(m) {
+  if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.newHandle && m.sessionResumptionUpdate.resumable !== false) C.handle = m.sessionResumptionUpdate.newHandle;
+  if (m.goAway) C.goAway = true;
+  if (m.usageMetadata) C.usage = m.usageMetadata;
+  const sc = m.serverContent; if (!sc) return;
+  if (sc.inputTranscription && sc.inputTranscription.text) { C.cur += sc.inputTranscription.text; $("capH").textContent = C.cur.trim(); }
+  const mine = C.s === "think" || (C.s === "lily" && !C.srvDone);   // 하준이가 다시 말하기 시작했으면 늦게 온 선생님 목소리는 버린다
+  if (mine && sc.modelTurn && sc.modelTurn.parts) for (const p of sc.modelTurn.parts) if (p.inlineData && p.inlineData.data && /audio/i.test(p.inlineData.mimeType || "audio")) { startLily(); playPcm(p.inlineData.data, Number(((p.inlineData.mimeType || "").match(/rate=(\d+)/) || [])[1]) || 24000); }
+  if (mine && sc.outputTranscription && sc.outputTranscription.text) { startLily(); C.lilyText += sc.outputTranscription.text; $("capT").textContent = C.lilyText.trim(); }
+  if (sc.turnComplete || sc.interrupted) bill();
+  if (sc.turnComplete && C.s === "lily" && !C.srvDone) { C.srvDone = true; lilyEnds(); }
+  else if (sc.turnComplete && C.s === "think" && !C.linking && C.n - C.sentAt > F(400)) { clearTimeout(C.wd); C.wd = setTimeout(() => { if (C.s === "think") set("wait"); }, 1500); }
+}
+function startLily() {
+  if (C.lilyOn) return; C.lilyOn = true; C.srvDone = false; C.drops = 0; clearTimeout(C.wd);
+  if (C.note && C.v) { st.way = st.way || {}; if (st.way[C.v.model] !== C.v.text) { st.way[C.v.model] = C.v.text; save(); } }
+  if (C.cur.trim()) {   // 스피커로 나간 선생님 목소리를 하준이 말로 착각했는지 확인
+    const h = C.cur.trim(); if (C.how === "barge" && echoed(h, C.lastT)) { st.leak = 1; save(); toast("스피커 소리가 마이크로 들어와서, 이제 선생님 말이 끝난 뒤에 들을게요.", 5000); }
+    say("h", h);
+  } else if (C.how === "barge") { if (++C.ghost >= 2) { st.leak = 1; save(); } }
+  C.cur = ""; C.how = ""; C.lilyText = ""; C.lilyAt = C.n; set("lily");
+}
+const words = (s) => s.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(w => w.length > 2);
+function echoed(h, t) { const a = words(h), b = new Set(words(t || "")); return a.length >= 3 && a.filter(w => b.has(w)).length / a.length >= .8; }
+async function lilyEnds() {
+  const id = ++C.endId; while (playing() && C.live && C.s === "lily") await sleep(40);
+  if (!C.live || C.s !== "lily" || id !== C.endId) return;
+  if (C.lilyText.trim()) { say("t", C.lilyText.trim()); C.lastT = C.lilyText.trim(); } C.lilyOn = false; C.lilyText = "";
+  if (C.greet) { C.greet = false; if (C.gN > 20 && C.gHot / C.gN > .3) st.leak = 1; else if (C.gN > 20) st.leak = 0; save(); }   // 첫 인사 동안 스피커 소리가 새는지 재 둔다
+  if (C.bye) { await sleep(500); return end("통화 끝"); }
+  if (C.over) return bye();
+  if (C.goAway) { C.goAway = false; const w = C.ws; C.ws = null; try { w && w.close(); } catch {} dropped(); }
+  if (hot(6, .5) < 4) C.pre = [];
+  C.idle = 0; C.waitAt = C.n; set("wait");
+}
+function bye() { C.bye = true; sendNote("[TIME TO HANG UP: warmly react to the last thing he said, tell Hajun one specific thing he said well today, and say goodbye like on the phone. No question.]"); }
+function say(w, t) { C.log.push({ w, t }); }
+function bill() {   // 구글이 알려 주는 토큰 수로 통화료를 어림한다 (1백만 토큰당 $: 글 0.75, 소리 3 / 나가는 소리 12, 글 4.5 / 다시 읽는 앞 대화는 95% 할인)
+  const u = C.usage; if (!u) return; C.usage = null;
+  const by = (a) => { const o = { TEXT: 0, AUDIO: 0 }; (a || []).forEach(x => { o[x.modality === "AUDIO" ? "AUDIO" : "TEXT"] += x.tokenCount || 0; }); return o; };
+  const i = by(u.promptTokensDetails), k = by(u.cacheTokensDetails), o = by(u.responseTokensDetails);
+  C.usd += (Math.max(0, i.TEXT - k.TEXT) * .75 + k.TEXT * .0375 + Math.max(0, i.AUDIO - k.AUDIO) * 3 + k.AUDIO * .15 + o.AUDIO * 12 + o.TEXT * 4.5) / 1e6;
+}
+
+// ============ 통화 화면 ============
+const LABEL = { ring: "전화 거는 중", lily: "", wait: "하준이 차례야. 천천히 해도 돼", hear: "듣고 있어", pause: "더 말해도 돼. 기다릴게", think: "", hold: "잠깐 멈췄어요", off: "" };
+const ACT = { ring: "전화 거는 중", lily: "나도 말할래", wait: "누르고 말해도 돼", hear: "다 말했어", pause: "다 말했어", think: "더 말할래", hold: "계속하기" };
+function set(s) {
+  C.s = s; const n = TEACHERS[C.t].name; $("ringbox").dataset.s = s; $("fg").style.strokeDashoffset = "0";
+  $("status").textContent = s === "lily" ? n + " 말하는 중" : s === "think" ? n + " 생각하는 중" : LABEL[s] || "";
+  const a = $("act"); a.textContent = ACT[s] || ""; a.disabled = s === "ring" || s === "off"; a.classList.toggle("go", s === "hear" || s === "pause" || s === "hold");
+  const mineTurn = s === "wait"; $("bAgain").disabled = $("bHelp").disabled = !mineTurn; $("bHold").disabled = s === "ring" || s === "off" || s === "hold";
+  if (s === "lily") $("capH").textContent = "";
+}
+$("act").addEventListener("click", () => {
+  if (C.s === "hear" || C.s === "pause") { if (C.voiced > 2) commit(true); else { send({ realtimeInput: { activityEnd: {} } }); set("think"); } }
+  else if (C.s === "wait" || C.s === "lily" || C.s === "think") begin("tap");
+  else if (C.s === "hold") unhold();
+});
+$("bAgain").addEventListener("click", () => sendNote("[Hajun didn't catch that. Say your last sentence again, slower and clearer, and stop.]"));
+$("bHelp").addEventListener("click", () => sendNote("[Hajun wants to answer but needs help. Give him the first half of a good answer to your last question, as if he were saying it, and let him finish it in his own words. Short.]"));
+$("bHold").addEventListener("click", () => hold());
+function hold() { if (!C.live || C.s === "ring") return; clearTimeout(C.wd); if (C.s === "hear" || C.s === "pause") { flush(); send({ realtimeInput: { activityEnd: {} } }); } stopPlay(); C.lilyOn = false; C.srvDone = true; C.endId++; C.heldAt = Date.now(); set("hold"); }
+function unhold() { C.startAt += Date.now() - C.heldAt; outInit(); Mic.ctx && Mic.ctx.resume().catch(() => {}); C.pre = []; C.pr = []; C.idle = 0; C.waitAt = C.n; set("wait"); if (!up()) dropped(); wake(true); }
+document.addEventListener("visibilitychange", () => { if (document.hidden && C.live && C.s !== "ring") hold(); });
+let lock = null;
+async function wake(on) { try { if (on && navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; }); } if (!on && lock) { await lock.release(); lock = null; } } catch {} }
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function tick() {
+  if (!C.live) return;
+  if (C.startAt && C.s !== "hold") { const t = Date.now() - C.startAt; $("clock").textContent = mmss(t); if (t >= st.len * 60000 && !C.over) { C.over = true; if (C.s === "wait") bye(); } }
+  let lv = .84; if (C.s === "lily" && Out.an) { Out.an.getByteTimeDomainData(Out.buf); let s = 0; for (const b of Out.buf) s += ((b - 128) / 128) ** 2; lv += Math.min(.2, Math.sqrt(s / 512) * 1.4); } else if (C.s === "hear" || C.s === "pause" || C.s === "wait") lv += Math.min(.2, (C.lv || 0) * 3);
+  $("ringbox").style.setProperty("--lv", lv.toFixed(3)); requestAnimationFrame(tick);
+}
+function why(e) { const f = fatal(e || ""); return f === "key" ? "Gemini 키가 맞지 않아요. 설정에서 키를 다시 넣어 주세요." : f === "limit" ? "구글 사용 한도에 걸렸어요. 조금 뒤에 다시 걸어 주세요." : f === "bill" ? "Gemini 충전 금액이 떨어졌어요. 구글 AI 스튜디오에서 충전해 주세요." : "전화가 연결되지 않았어요. 이 글을 그대로 Claude에게 보내 주세요: " + (e || "연결 끊김"); }
+function fail(msg) { ringTone(false); $("cerr").textContent = msg; $("cerr").hidden = false; stopPlay(); set("off"); $("status").textContent = "통화가 끊겼어요"; clearTimeout(C.wd); C.ws = null; Mic.close(); }
+async function dial(t) {
+  if (!gkey()) { $("settings").open = true; $("key").focus(); toast("먼저 Gemini 키를 넣어 주세요."); return; }
+  Object.assign(C, { live: true, t, ws: null, handle: null, v: null, recap: "", linking: false, drops: 0, goAway: false, usage: null, usd: 0, err: "",
+    n: 0, pr: [], pre: [], q: [], utt: null, cur: "", how: "", note: "", lv: 0, voiced: 0, lastV: 0, sentAt: 0, waitAt: 0, idle: 0, lilyAt: 0, lilyOn: false, lilyText: "", lastT: "", srvDone: true, endId: 0, forced: false,
+    greet: true, gN: 0, gHot: 0, ghost: 0, commits: 0, turns: 0, speak: 0, stops: [], barge: 0, resume: 0, clean: 0, log: [], startAt: 0, over: false, bye: false });
+  st.topic = $("topic").value; save();
+  $("who").textContent = TEACHERS[t].name; $("face").innerHTML = FACE[t]; $("clock").textContent = "0:00"; $("capT").textContent = $("capH").textContent = ""; $("cerr").hidden = true; $("caps").hidden = !st.cap;
+  $("home").hidden = true; $("call").hidden = false; outInit(); set("ring"); ringTone(true); wake(true); requestAnimationFrame(tick);
+  const t0 = Date.now();
+  try { await Mic.open(); } catch (e) { return fail(/NotAllowed|Permission/i.test(String(e && e.name)) ? "마이크가 막혀 있어요. 주소창 왼쪽 단추에서 마이크를 허용하고 다시 걸어 주세요." : "마이크를 찾지 못했어요. 크롬이나 사파리에서 열어 주세요."); }
+  if (!C.live) return Mic.close();
+  if (!vad) { try { const r = await fetch("vad.bin"); if (!r.ok) throw 0; vad = new SileroVad(await r.arrayBuffer()); } catch { vad = null; } } else vad.reset();
+  const ok = await connect(); if (!C.live) return; if (!ok) return fail(why(C.err));
+  await sleep(Math.max(0, 1500 - (Date.now() - t0))); if (!C.live) return;
+  ringTone(false); outInit(); Mic.frame = onFrame; C.startAt = Date.now();
+  sendNote("[The phone was ringing and you just picked it up. Say hello like a real person answering the phone, greet Hajun by name, and ask one easy, friendly question. Short.]");
+}
+$("hang").addEventListener("click", () => end("통화 끝"));
+function end(title) {
+  if (!C.live) return; C.live = false; ringTone(false); clearTimeout(C.wd); stopPlay(); if (C.cur && C.cur.trim()) say("h", C.cur.trim()); if (C.lilyText && C.lilyText.trim()) say("t", C.lilyText.trim());
+  if (C.s === "hear" || C.s === "pause") { C.speak += C.voiced; C.turns++; }
+  bill(); try { C.ws && C.ws.close(); } catch {} C.ws = null; Mic.close(); wake(false); $("call").hidden = true;
+  const ms = C.startAt ? (C.s === "hold" ? C.heldAt : Date.now()) - C.startAt : 0; set("off");
+  if (ms < 5000 || !C.turns) { $("home").hidden = false; home(); return; }
+  summary(title, ms);
+}
+
+// ============ 통화 뒤 정리 ============
+async function gem(prompt) {
+  let last = "";
+  for (const m of ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]) {
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": gkey() }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 3000, temperature: .4 } }) });
+      const j = await r.json(); if (!r.ok) { last = String(r.status); continue; }
+      const x = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join(""), k = x.match(/\{[\s\S]*\}/); if (k) return JSON.parse(k[0]);
+    } catch (e) { last = String(e); }
+  }
+  throw new Error(last);
+}
+const dur = (s) => s >= 60 ? Math.floor(s / 60) + "분" + (s % 60 ? " " + s % 60 + "초" : "") : s + "초";
+async function summary(title, ms) {
+  const sec = Math.round(ms / 1000), talk = Math.round(C.speak / FPS), long = C.stops.filter(x => x >= 800), most = Math.max(0, ...C.stops);
+  $("doneTitle").textContent = title; $("doneSub").textContent = `${TEACHERS[C.t].name} · ${new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric" })}`;
+  $("nMin").textContent = dur(sec); $("nTalk").textContent = dur(talk); $("nTurn").textContent = C.turns + "번";
+  $("waitLine").textContent = (long.length ? `하준이가 말하다 0.8초 넘게 멈춘 게 ${long.length}번, 가장 길게는 ${(most / 1000).toFixed(1)}초였어요. 모두 끊지 않고 이어서 들었어요.` : "말하다 길게 멈춘 적이 없었어요.")
+    + (C.resume + C.barge ? ` 선생님과 말이 겹친 건 ${C.resume + C.barge}번이고, 그때마다 선생님이 멈췄어요.` : "") + ` 지금 기다리는 시간은 ${((st.pat + st.extra) / 1000).toFixed(1)}초예요.`;
+  $("cost").textContent = C.usd > 0 ? `이번 통화 구글 요금은 약 $${C.usd.toFixed(2)}예요. 토큰 수로 어림한 값이라 실제 청구와 조금 다를 수 있어요.` : "";
+  const box = $("log"); box.innerHTML = ""; C.log.forEach(x => box.append(mk("p", x.w === "h" ? "h" : "", (x.w === "h" ? "하준: " : TEACHERS[C.t].name + ": ") + x.t)));
+  $("phrBox").hidden = true; $("note").textContent = "통화 내용을 정리하고 있어요."; $("done").hidden = false; scrollTo(0, 0);
+  updShared(s => {   // 다른 하준이 영어 앱과 같은 기록칸에 더한다
+    const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, t = s.stats || { days: {}, total: { sentences: 0, speakSec: 0, minutes: 0, sessions: 0 } }, day = t.days[k] || { sentences: 0, speakSec: 0, minutes: 0, sessions: 0 }, min = Math.round(sec / 6) / 10;
+    for (const o of [day, t.total]) { o.sentences += C.turns; o.speakSec += talk; o.minutes = Math.round((o.minutes + min) * 10) / 10; o.sessions++; }
+    t.days[k] = day; s.stats = t; s.sessions = (s.sessions || []).concat([{ date: `${d.getMonth() + 1}/${d.getDate()}`, theme: "phone call with " + TEACHERS[C.t].name + (st.topic.trim() ? ": " + st.topic.trim() : "") }]).slice(-10);
+    s.history = (s.history || []).concat([{ date: k.slice(5).replace("-", "/"), label: "전화영어 " + TEACHERS[C.t].name, sentences: C.turns, minutes: min }]).slice(-30);
+  });
+  st.topic = ""; save();
+  const lines = C.log.slice(-90).map(x => (x.w === "h" ? "Hajun: " : "Teacher: ") + x.t).join("\n"), known = (shared().memory || []).join("; ").slice(0, 1500);
+  try {
+    const r = await gem(`Hajun, an 8-year-old Korean boy with good listening, just had an English phone call. Transcript from a speech recognizer (his lines may be misheard):\n${lines}\n\nAlready known about him: ${known || "nothing"}\nReply ONLY JSON: {"note_ko":"<2 short plain Korean sentences for his dad, polite 해요체: one specific thing Hajun said or did well, one thing to practise next>","phrases":[{"en":"<a natural, correct sentence that says what Hajun tried to say today, max 14 words>","ko":"<Korean meaning>"}],"remember":["<new lasting facts about his life that HE said, short English>"]}\nGive 3 or 4 phrases.`);
+    $("note").textContent = r.note_ko || "정리할 내용이 없었어요.";
+    const ph = (r.phrases || []).filter(x => x && x.en).slice(0, 4); $("phr").innerHTML = ""; ph.forEach(x => { const d = mk("div"); const b = mk("b", "", x.en); b.lang = "en"; d.append(b, mk("span", "", x.ko || "")); $("phr").append(d); }); $("phrBox").hidden = !ph.length;
+    updShared(s => { const have = new Set((s.memory || []).map(x => x.toLowerCase())); s.memory = (s.memory || []).concat((r.remember || []).map(String).filter(x => x && x.length < 140 && !have.has(x.toLowerCase()))).slice(-80); const q = s.sessions || []; if (q.length && ph.length) q[q.length - 1].practiced = ph.slice(0, 3).map(x => x.en).join("; "); });
+  } catch { $("note").textContent = "정리 글은 못 만들었어요. 아래 통화 내용은 그대로 볼 수 있어요."; }
+}
+$("doneOk").addEventListener("click", () => { $("done").hidden = true; $("home").hidden = false; home(); scrollTo(0, 0); });
+
+// ============ 처음 화면 ============
+function seg(id, opts, key) {
+  const box = $(id); box.innerHTML = ""; opts.forEach(([v, label]) => { const b = mk("button", "", label); b.type = "button"; b.setAttribute("aria-pressed", String(st[key] === v)); b.onclick = () => { st[key] = v; if (key === "pat") st.extra = 0; if (key === "yield" || key === "out") st.leak = 0; save(); home(); }; box.append(b); });
+}
+function home() {
+  $("keyWarn").hidden = !!gkey(); $("chromeWarn").hidden = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const c = $("contacts"); c.innerHTML = "";
+  for (const [id, t] of Object.entries(TEACHERS)) { const b = mk("button", "contact"); b.type = "button"; b.setAttribute("aria-label", t.name + "에게 전화 걸기"); const f = mk("span", "face"); f.innerHTML = FACE[id]; const m = mk("span"); m.append(mk("span", "nm", t.name), mk("span", "ds", t.ko + " · " + t.ds)); const d = mk("span", "dial"); d.innerHTML = PHONE; b.append(f, m, d); b.onclick = () => dial(id); c.append(b); }
+  seg("len", [[5, "5분"], [10, "10분"], [20, "20분"], [30, "30분"]], "len");
+  seg("pat", [[2000, "2초"], [3000, "3초"], [4500, "4.5초"], [6000, "6초"]], "pat");
+  seg("yield", [[1, "선생님이 멈춰요"], [0, "끝까지 말해요"]], "yield");
+  seg("pace", [["slow", "조금 천천히"], ["normal", "원어민 속도"]], "pace");
+  seg("cap", [[1, "보여 줘요"], [0, "안 보여 줘요"]], "cap");
+  seg("out", [["here", "이 기기"], ["tv", "TV"]], "out");
+  $("extraNote").textContent = st.extra ? `지금은 ${(st.extra / 1000).toFixed(1)}초를 더해서 ${((st.pat + st.extra) / 1000).toFixed(1)}초예요.` : "";
+  $("topic").value = st.topic;
+}
+async function checkKey() {
+  const v = $("key").value.trim(), n = $("keyNote"); if (!v) { n.className = "help"; n.textContent = gkey() ? "이 기기에 저장된 키를 쓰고 있어요." : "키를 붙여 넣고 확인을 눌러 주세요."; return; }
+  n.className = "help"; n.textContent = "확인하는 중";
+  try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": v } });
+    if (!r.ok) { n.className = "help no"; n.textContent = "이 키는 안 돼요. 다시 복사해서 붙여 넣어 주세요."; return; }
+    updShared(s => { s.key_gemini = v; }); $("key").value = ""; n.className = "help ok"; n.textContent = "됐어요. 이제 전화를 걸 수 있어요."; home();
+  } catch { n.className = "help no"; n.textContent = "인터넷 연결을 확인해 주세요."; }
+}
+$("keyBtn").addEventListener("click", checkKey);
+$("topic").addEventListener("change", () => { st.topic = $("topic").value; save(); });
+home();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+window.__call = { C, st, patience };
+</script>
+</body>
+</html>
